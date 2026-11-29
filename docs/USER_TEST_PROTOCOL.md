@@ -28,3 +28,11 @@ Source : adaptation du document externe `PulsaTeach-Tests-Utilisateurs.md` fourn
 Rapporter les comptes bruts : validations autonomes / nombre total, abandons, points de blocage et nombre de personnes ayant atteint la validation. Calculer la médiane du temps jusqu'au premier test réussi **après modification** parmi ces dernières, avec son dénominateur. Le 3/5 du starter n'est pas une réussite apprenant. Ne pas présenter la note expert ou les tests automatisés comme un taux de réussite humain.
 
 Comparer notamment les hypothèses suivantes : hésitation devant la durée et les compteurs (PT-01), possibilité d'agir après le premier échec (PT-02), peur de perdre le code ou confusion entre fusion et progression (PT-03). Pour chaque correction, conserver observation, verbatim anonymisé, sévérité, fréquence réellement observée et condition de retest. Si une instrumentation est ajoutée, enregistrer clic, ouverture, première modification, test et validation uniques par session/étape, sans enregistrer le code.
+
+## Extension : premier quiz et reprise
+
+Après la première leçon, proposer deux tâches sans montrer où cliquer : « Trouve la prochaine activité et explique pourquoi tu la choisis » puis « Réponds au premier quiz que tu rencontres en expliquant ton choix ». Noter séparément si la personne repère la question, comprend le feedback, corrige une réponse et sait ce que signifie le score. Ne pas lire les réponses à sa place.
+
+Dans une deuxième visite avec le même navigateur, dire : « Reprends où tu t'étais arrêté. » Observer si la personne retrouve le cours, son code et sa progression sans aide ; noter tout écart entre ce qu'elle attendait de la sauvegarde et l'état réellement retrouvé. Tester le parcours sans compte avant le parcours connecté ; ne pas mélanger les résultats des deux groupes.
+
+Fiche supplémentaire par séance : moment où le quiz est trouvé, première réponse, première correction, compréhension du score, temps de retour à la leçon après fermeture de l'onglet, présence du code conservé, besoin d'une relance neutre, et citation anonymisée. Un blocage du quiz ou une reprise impossible prend priorité sur une préférence esthétique. Les tests navigateur locaux ne remplacent aucune de ces observations.

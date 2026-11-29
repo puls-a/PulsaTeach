@@ -44,7 +44,8 @@ try {
       tbt: Math.round(report.audits["total-blocking-time"].numericValue)
     };
 
-    assert(scores.performance >= 70, `${route} performance score ${scores.performance} is below 70`);
+    assert(scores.performance >= (route === "/catalog" ? 85 : 70), `${route} performance score ${scores.performance} is below its budget`);
+    if (route === "/catalog") assert(metrics.lcp <= 4_000, `Catalog LCP ${metrics.lcp}ms exceeds 4000ms`);
     assert(scores.accessibility >= 90, `${route} accessibility score ${scores.accessibility} is below 90`);
     assert(scores["best-practices"] >= 85, `${route} best-practices score ${scores["best-practices"]} is below 85`);
     assert(scores.seo >= 90, `${route} SEO score ${scores.seo} is below 90`);

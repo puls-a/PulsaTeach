@@ -7,7 +7,9 @@ export const trackFloors = {
   tools: { stage: "primer", modules: 1, lessons: 6, quizzes: 0, projects: 1, averageTests: 4, testedPracticeRatio: 1 },
   html: { stage: "comprehensive", modules: 10, lessons: 75, quizzes: 10, projects: 10, averageTests: 4.5, testedPracticeRatio: 0.95 },
   css: { stage: "comprehensive", modules: 15, lessons: 120, quizzes: 15, projects: 15, averageTests: 4.5, testedPracticeRatio: 0.95 },
-  javascript: { stage: "comprehensive", modules: 18, lessons: 135, quizzes: 18, projects: 16, averageTests: 4.5, testedPracticeRatio: 0.95 },
+  // The lexical checklist in DOM production was replaced by executable
+  // browser scenarios; raw assertion volume is no longer a useful 4.5 floor.
+  javascript: { stage: "comprehensive", modules: 18, lessons: 135, quizzes: 18, projects: 16, averageTests: 4.3, testedPracticeRatio: 0.95 },
   git: { stage: "professional", modules: 8, lessons: 40, quizzes: 8, projects: 7, averageTests: 5, testedPracticeRatio: 0.95 },
   accessibility: { stage: "professional", modules: 8, lessons: 40, quizzes: 8, projects: 7, averageTests: 4.5, testedPracticeRatio: 0.95 },
   testing: { stage: "professional", modules: 7, lessons: 35, quizzes: 7, projects: 7, averageTests: 4.5, testedPracticeRatio: 0.95 },
@@ -57,6 +59,13 @@ export function auditCurriculumDepth(tracks, floors = trackFloors, baseline = de
         if (!module.lessons.some((lesson) => isQuiz(lesson) || assessedProject(lesson))) failures.push(`${track.id}/${module.id}: module has no quiz or assessment`);
       }
       for (const lesson of module.lessons) reportDuplicate(seenLessonIds, lesson.id, `${track.id}/${module.id}/${lesson.id}`, "lesson", failures, baseline, debt);
+      if (track.id === "javascript" && module.id === "js-dom-production") {
+        for (const lesson of module.lessons.filter((item) => ["js-hardening-accessible-modal", "js-hardening-task-renderer", "js-hardening-final-lab"].includes(item.id))) {
+          if (lesson.tests.filter((item) => item.type === "domScenario").length < 3) failures.push(`${lesson.id}: behavioral DOM scenarios were replaced by presence checks`);
+        }
+        const trace = module.lessons.find((item) => item.id === "js-hardening-debug-trace");
+        if (!trace || trace.tests.filter((item) => item.type === "jsExpression").length < 10) failures.push("js-hardening-debug-trace: executable success/error checks were removed");
+      }
       reportNearDuplicatePrompts(track.id, module, debt);
     }
 

@@ -1,6 +1,7 @@
 import { runJavaScriptConsoleSandbox, runJavaScriptExpressionSandbox } from "./jsSandboxClient.js";
 import { createComputedStyleBridge, createPreviewCspMeta, createPreviewNavigationBridge, createPreviewFormBridge } from "./security/sandboxPolicy.js";
 import { resolveLocaleValue } from "./localeValue.js";
+import { createDomScenarioBridge } from "./security/domScenario.js";
 
 export function createPreview(lesson, code, locale = "fr") {
   const kind = getPreviewKind(lesson);
@@ -26,7 +27,7 @@ export function createPreview(lesson, code, locale = "fr") {
       span { display: inline-grid; place-items: center; min-width: 56px; margin-left: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; padding: 12px; font-weight: 700; }
       form, ul, .card { margin-block: 16px; }
       [role="status"] { min-height: 1.5em; }
-    </style></head><body>${defaultDomPreview(locale)}<script>${escapeScriptContent(code)}</script></body></html>`;
+    </style>${createDomScenarioBridge()}</head><body>${resolveLocaleValue(lesson.previewHtml, locale) || defaultDomPreview(locale)}<script>${escapeScriptContent(code)}</script></body></html>`;
   }
 
   if (kind === "html") return createHtmlPreview(code, locale);
@@ -43,7 +44,7 @@ export function getPreviewKind(lesson) {
   if (lesson.type === "node" || lesson.runtime === "node") return "node";
   if (lesson.type === "sql" || lesson.runtime === "sql") return "sql";
   if (lesson.type === "css" || lessonId.startsWith("css-")) return "css";
-  if (lesson.type === "dom") return "dom";
+  if (lesson.type === "dom" || lesson.runtime === "dom") return "dom";
   if (lesson.type === "js" || lessonId.startsWith("js-")) return "javascript";
   return "html";
 }
@@ -57,7 +58,7 @@ function createHtmlPreview(code, locale) {
     body { margin: 0; min-height: 100vh; }
     .pulsateach-empty-preview { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #f8fafc; color: #64748b; text-align: center; }
     .pulsateach-empty-preview strong { display: block; margin-bottom: 8px; color: #172033; }
-  </style>${createPreviewNavigationBridge()}${createPreviewFormBridge(locale)}`;
+  </style>${createPreviewNavigationBridge()}${createPreviewFormBridge(locale)}${createDomScenarioBridge()}`;
   const emptyState = locale === "fr"
     ? `<div class="pulsateach-empty-preview"><p><strong>Body vide</strong>Ajoute un élément visible dans &lt;body&gt; pour le voir ici.</p></div>`
     : `<div class="pulsateach-empty-preview"><p><strong>Empty body</strong>Add a visible element inside &lt;body&gt; to see it here.</p></div>`;
@@ -93,7 +94,7 @@ function createJavaScriptPreview() {
   return `<!doctype html><html><head>${createPreviewCspMeta()}</head><body></body></html>`;
 }
 
-export async function validateLesson(lesson, code, locale = "fr", renderedStyles = []) {
+export async function validateLesson(lesson, code, locale = "fr", renderedStyles = [], domResults = []) {
   const activeCode = stripCodeComments(code);
   const results = [];
   for (const sourceItem of lesson.tests) {
@@ -144,6 +145,7 @@ export async function validateLesson(lesson, code, locale = "fr", renderedStyles
       const result = renderedStyles.find((entry) => entry.selector === item.value.selector && entry.property === item.value.property);
       pass = result?.value === item.value.equals;
     }
+    if (item.type === "domScenario") pass = domResults.some((entry) => entry.scenario === item.value && entry.pass === true);
     results.push({ ...item, pass });
   }
   return results;
@@ -235,11 +237,13 @@ export function testFailureHelp(check, locale) {
   if (check.help) return resolveLocaleValue(check.help, locale);
   if (locale !== "fr") {
     if (check.type === "jsExpression") return "The code runs, but the produced result does not match this scenario.";
+    if (check.type === "domScenario") return "The preview must respond to the action: check its event handler, updated DOM, and focus or status.";
     if (["cssDeclaration", "cssMediaDeclaration", "cssContainerDeclaration"].includes(check.type)) return "Check the selector, property, and expected CSS value.";
     if (check.type === "computedStyle") return "Check that the browser applies the requested style in the preview.";
     return "Check the requested syntax and make sure it is active code, not a comment.";
   }
   if (check.type === "jsExpression") return "Le code s'exécute, mais le résultat produit ne correspond pas encore à ce scénario.";
+  if (check.type === "domScenario") return "L'aperçu doit réagir à l'action : vérifie l'écouteur, le DOM modifié, puis le focus ou le statut.";
   if (check.type === "cssDeclaration" || check.type === "cssMediaDeclaration") return "Vérifie le sélecteur, la propriété et la valeur CSS attendue.";
   if (check.type === "computedStyle") return "Vérifie que le navigateur applique réellement le style demandé dans l'aperçu.";
   if (check.type === "selector" || check.type === "minSelector") return "Vérifie la structure HTML et le nombre d'éléments demandés.";

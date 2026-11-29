@@ -1,8 +1,9 @@
 import { learningTracks } from "../src/content/allTrackRegistry.js";
 import { normalizeQuizLesson } from "../src/features/quizzes/quizEngine.js";
 import { JSDOM } from "jsdom";
-import { HTML_TEST_TYPES, validateLesson } from "../src/lessonRuntime.js";
+import { HTML_TEST_TYPES, createPreview, validateLesson } from "../src/lessonRuntime.js";
 import { resolveLocaleValue } from "../src/localeValue.js";
+import { runDomScenario } from "../src/security/domScenario.js";
 
 globalThis.DOMParser = new JSDOM("").window.DOMParser;
 
@@ -91,7 +92,10 @@ for (const lesson of cssTrack.modules.flatMap((module) => module.lessons).filter
 const jsTrack = learningTracks.find((item) => item.id === "javascript");
 for (const lesson of jsTrack.modules.flatMap((module) => module.lessons).filter((item) => item.type !== "quiz")) {
   for (const test of lesson.tests) {
-    if (!await passesJavaScriptTest(lesson.solution, test)) failures.push(`${lesson.id}: solution fails "${test.label}"`);
+    const locales = test.type === "domScenario" ? ["fr", "en"] : ["fr"];
+    for (const locale of locales) {
+      if (!await passesJavaScriptTest(resolveLocaleValue(lesson.solution, locale), test, lesson, locale)) failures.push(`${lesson.id} (${locale}): solution fails "${resolveLocaleValue(test.label, locale)}"`);
+    }
   }
 }
 
@@ -121,7 +125,17 @@ const totals = richTracks.map((trackId) => {
 
 console.log(`Learning audit passed: ${totals.join(", ")}.`);
 
-async function passesJavaScriptTest(code, test) {
+async function passesJavaScriptTest(code, test, lesson, locale) {
+  if (test.type === "exactSelector") {
+    try { return new JSDOM(code).window.document.querySelectorAll(test.value).length === (test.amount || 1); }
+    catch { return false; }
+  }
+  if (test.type === "domScenario") {
+    try {
+      const document = new JSDOM(createPreview(lesson, code, locale), { runScripts: "dangerously", url: "https://pulsateach.local/", beforeParse(window) { let id = 0; window.crypto.randomUUID = () => `audit-task-id-${++id}`; } }).window.document;
+      return runDomScenario(document, test.value) === true;
+    } catch { return false; }
+  }
   if (test.type === "contains") return normalize(stripCodeComments(code)).includes(normalize(test.value));
   if (test.type === "consoleIncludes") return runConsoleIncludes(code, test.value);
   if (test.type !== "jsExpression") return true;

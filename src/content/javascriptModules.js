@@ -157,6 +157,16 @@ function makeLesson(moduleId, moduleTitle, [slug, frTitle, enTitle, frBrief, enB
 }
 
 function behaviorTestsFor(id) {
+  const domScenarios = {
+    "js-dom-forms-select-title": "form-title",
+    "js-dom-forms-render-list": "form-render-list",
+    "js-dom-forms-form-prevent": "form-prevent",
+    "js-dom-forms-input-value": "form-input-value",
+    "js-dom-forms-status-region": "form-status-region",
+    "js-dom-forms-toggle-invalid": "form-toggle-invalid",
+    "js-dom-forms-delegation": "form-delegation"
+  };
+  if (domScenarios[id]) return [{ type: "domScenario", label: { fr: "L'interaction produit réellement le résultat annoncé dans l'aperçu", en: "The interaction produces its promised result in the preview" }, value: domScenarios[id] }];
   const expressions = {
     "js-variables-strings-runtime-map": "return purpose === 'JavaScript runs in the browser';",
     "js-variables-strings-type-tags": "return titleType === 'string' && lessonsType === 'number' && typeof published === 'boolean';",

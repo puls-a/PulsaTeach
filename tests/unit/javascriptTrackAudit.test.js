@@ -4,6 +4,8 @@ import { JSDOM } from "jsdom";
 import { javascriptTrack } from "../../src/content/javascriptTrack.js";
 import { normalizeQuizLesson } from "../../src/features/quizzes/quizEngine.js";
 import { resolveLocaleValue } from "../../src/localeValue.js";
+import { runDomScenario } from "../../src/security/domScenario.js";
+import { createPreview } from "../../src/lessonRuntime.js";
 
 globalThis.DOMParser = new JSDOM("").window.DOMParser;
 
@@ -16,11 +18,11 @@ describe("JavaScript public track transverse audit", () => {
     for (const lesson of lessons.filter((item) => item.type !== "quiz")) {
       for (const locale of ["fr", "en"]) {
         const solution = localized(lesson.solution, locale);
-        const solutionResults = await runTests(lesson, solution);
+        const solutionResults = await runTests(lesson, solution, locale);
         if (!solutionResults.every(Boolean)) failures.push(`${lesson.id} ${locale} solution: ${lesson.tests.filter((_, index) => !solutionResults[index]).map((item) => item.label?.[locale] || item.label || item.type).join(", ")}`);
         const starter = localized(lesson.starterCode, locale);
         if (normalizeCode(starter) === normalizeCode(solution)) failures.push(`${lesson.id} ${locale} starter exactly copies solution`);
-        if ((await runTests(lesson, starter)).every(Boolean)) failures.push(`${lesson.id} ${locale} starter passes every check`);
+        if ((await runTests(lesson, starter, locale)).every(Boolean)) failures.push(`${lesson.id} ${locale} starter passes every check`);
       }
     }
     expect(failures).toEqual([]);
@@ -98,7 +100,7 @@ function localized(value, locale) {
   return value?.[locale] ?? "";
 }
 
-async function runTests(lesson, code) {
+async function runTests(lesson, code, locale) {
   const results = [];
   for (const check of lesson.tests) {
     if (check.type === "contains") {
@@ -107,6 +109,18 @@ async function runTests(lesson, code) {
       results.push(await runExpression(code, check.value));
     } else if (check.type === "consoleIncludes") {
       results.push(await runConsoleIncludes(code, check.value));
+    } else if (check.type === "selector") {
+      try { results.push(Boolean(new JSDOM(code).window.document.querySelector(check.value))); }
+      catch { results.push(false); }
+    } else if (check.type === "exactSelector") {
+      try { results.push(new JSDOM(code).window.document.querySelectorAll(check.value).length === (check.amount || 1)); }
+      catch { results.push(false); }
+    } else if (check.type === "domScenario") {
+      try {
+        const dom = new JSDOM(createPreview(lesson, code, locale), { runScripts: "dangerously", url: "https://pulsateach.local/", beforeParse(window) { let id = 0; window.crypto.randomUUID = () => `audit-task-${++id}`; } });
+        results.push(runDomScenario(dom.window.document, check.value) === true);
+        dom.window.close();
+      } catch { results.push(false); }
     } else {
       results.push(true);
     }
@@ -147,8 +161,8 @@ async function runExpression(code, expression) {
   const silentConsole = { log() {}, info() {}, warn() {}, error() {}, table() {}, group() {}, groupEnd() {} };
   const fetch = async (url) => ({ ok: true, status: 200, async json() { return { url: String(url), items: [], courses: [] }; } });
   try {
-    const execute = new Function("console", "localStorage", "fetch", `return (async () => {\n${code}\n${expression}\n})();`);
-    return Boolean(await execute(silentConsole, localStorage, fetch));
+    const execute = new Function("console", "localStorage", "fetch", "document", `return (async () => {\n${code}\n${expression}\n})();`);
+    return Boolean(await execute(silentConsole, localStorage, fetch, undefined));
   } catch {
     return false;
   }

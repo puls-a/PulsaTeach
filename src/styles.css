@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
   body {
     margin: 0;
     background: #f4f1ea;
@@ -13,6 +13,8 @@
   }
   * { box-sizing: border-box; }
   h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
+  h1, h2, h3 { text-wrap: balance; }
+  ::selection { background: #c7d2fe; color: #18201f; }
   button, input, textarea, select { font: inherit; }
   button, select { text-transform: none; }
   button { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0; }
@@ -28,8 +30,8 @@
   .nav-item { @apply inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-ink; }
   .skip-link { @apply fixed left-4 top-4 z-[100] -translate-y-20 rounded-md bg-ink px-4 py-3 text-sm font-semibold text-white shadow-xl focus:translate-y-0; }
   .icon-button { @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-600 hover:border-slate-500 hover:text-ink; }
-  .primary-button { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-indigoPop px-5 py-3 font-semibold text-white hover:bg-indigo-800; }
-  .secondary-button { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-slate-400 bg-transparent px-5 py-3 font-semibold text-ink hover:border-ink hover:bg-white; }
+  .primary-button { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-indigoPop px-5 py-3 font-semibold text-white hover:bg-indigo-800; box-shadow: inset 0 -2px 0 rgba(15, 23, 42, .16); }
+  .secondary-button { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-slate-400 bg-white/60 px-5 py-3 font-semibold text-ink hover:border-ink hover:bg-white; }
   .eyebrow { @apply font-mono text-xs font-semibold uppercase tracking-[.14em] text-indigoPop; }
   .nav-trigger { @apply inline-flex min-h-10 items-center gap-2 rounded-md px-3.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-ink; }
   .nav-icon-button { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-transparent px-3 text-sm font-semibold text-slate-600 hover:border-slate-300 hover:bg-white hover:text-indigoPop; }
@@ -37,7 +39,7 @@
   .nav-dropdown { @apply absolute top-[calc(100%+10px)] grid gap-1 rounded-lg border border-slate-300 bg-white p-3 shadow-xl shadow-slate-900/10; }
   .app-page { @apply px-4 pb-20 pt-24 sm:px-6 lg:px-8; }
   .page-heading { @apply mt-2 max-w-4xl font-display text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl; }
-  .surface { @apply rounded-lg border border-slate-300 bg-white p-5; }
+  .surface { @apply rounded-lg border border-slate-300 bg-white p-5; box-shadow: 0 2px 8px rgba(15, 23, 42, .035); }
   .muted-surface { @apply rounded-md border border-slate-300 bg-slate-50 p-4; }
   .form-control { @apply min-h-12 w-full rounded-md border border-slate-400 bg-white px-4 text-ink outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200; }
   .lab-shell { @apply overflow-hidden rounded-lg border border-slate-300 bg-white; }
@@ -56,6 +58,7 @@
     box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
   }
   .hero-stage { background: #f4f1ea; }
+  .app-page :where(a, button, input, textarea, select):focus-visible { outline-offset: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

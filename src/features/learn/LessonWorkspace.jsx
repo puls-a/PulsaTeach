@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, BookOpen, CheckCircle2, Code2, Copy, Download, Eye, FileCode2, GitMerge, Lightbulb, Play, RotateCcw, Terminal, XCircle } from "lucide-react";
 import { recordAttempt, recordLearningEvent } from "../../apiClient.js";
 import { createPreview, displayTestLabel, getPreviewKind, runJavaScriptWithConsole, testFailureHelp, validateLesson } from "../../lessonRuntime.js";
-import { isAllowedPreviewMessage, PREVIEW_IFRAME_SANDBOX } from "../../security/sandboxPolicy.js";
+import { PREVIEW_IFRAME_SANDBOX } from "../../security/sandboxPolicy.js";
 import { resolveLocaleValue } from "../../localeValue.js";
 import { copyLessonLink } from "./learningState.js";
 import { ActionButton, CompletionBanner, difficultyLabel, NotesPanel, SkillChips } from "./LearningShared.jsx";
@@ -11,6 +11,7 @@ import { sanitizeRichText } from "./richTextSanitizer.js";
 import useStudioPreferences from "./useStudioPreferences.js";
 import { getLearnerItem, setLearnerItem } from "../../learnerStorage.js";
 import { checkpointProjectThreadDocument, initializeProjectThreadDocument, loadProjectThreadDocument, saveProjectThreadDocument } from "./projectThreadDocument.js";
+import { readComputedStyles } from "./previewStyleRunner.js";
 
 const CodeMirrorEditor = lazy(() => import("./CodeMirrorEditor.jsx"));
 export default function LessonWorkspace({ QuizComponent, activeTrack, activeModule, lesson, locale, isCompleted, isBookmarked, onToggleBookmark, onComplete, onQuizResult, onCloseQuiz, onNext, hasNext }) {
@@ -124,30 +125,12 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
     URL.revokeObjectURL(href);
   };
 
-  const readComputedStyles = (tests) => {
-    const checks = tests.filter((test) => test.type === "computedStyle").map((test) => test.value);
-    const frame = previewFrameRef.current;
-    if (!checks.length) return Promise.resolve([]);
-    if (!frame?.contentWindow) return Promise.resolve([]);
-    const requestId = crypto.randomUUID();
-    return new Promise((resolve) => {
-      const timeout = window.setTimeout(() => { window.removeEventListener("message", receive); resolve([]); }, 800);
-      const receive = (event) => {
-        if (!isAllowedPreviewMessage(event, frame.contentWindow) || event.data?.type !== "pulsateach-computed-style-result" || event.data.requestId !== requestId) return;
-        window.clearTimeout(timeout);
-        window.removeEventListener("message", receive);
-        resolve(event.data.results || []);
-      };
-      window.addEventListener("message", receive);
-      frame.contentWindow.postMessage({ type: "pulsateach-computed-style-request", requestId, checks }, "*");
-    });
-  };
-
   const runTests = async (source = code) => {
     if (executionRef.current) return;
     const execution = {};
     executionRef.current = execution;
     saveCode(source);
+    setCode(source);
     setExecutionStatus("running");
     setResult(null);
     setExecutionError("");
@@ -157,12 +140,13 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
     });
     recordLearningEvent({ eventType: "tests_run", lessonId: lesson.id, trackId: activeTrack.id, payload: { testCount: lesson.tests.length } }).catch(() => {});
     try {
-      const renderedStyles = await readComputedStyles(lesson.tests);
-      const checks = await validateLesson(lesson, source, locale, renderedStyles);
+      const renderedStyles = await readComputedStyles(previewFrameRef.current, lesson.tests);
+      const domResults = lesson.tests.some((item) => item.type === "domScenario")
+        ? await import("./domScenarioRunner.js").then(({ runDomScenarios }) => runDomScenarios(lesson, source, locale)) : [];
+      const checks = await validateLesson(lesson, source, locale, renderedStyles, domResults);
       if (executionRef.current !== execution) return;
       setWorkspacePanel("tests");
       setFocusPanel("results");
-      if (source !== code) setCode(source);
       setResult(checks);
       const passedCount = checks.filter((check) => check.pass).length;
       const successful = passedCount === checks.length;
@@ -495,5 +479,5 @@ function codePreviewTitle(kind, locale) {
 
 const fileNames = { css: "styles.css", sql: "exercise.sql", typescript: "script.ts", react: "script.jsx", terminal: "exercise.sh", text: "exercise.md", js: "script.js", node: "script.js" };
 function defaultFileName(lesson) {
-  return fileNames[lesson.runtime] || fileNames[lesson.type] || "index.html";
+  return lesson.runtime === "dom" && lesson.type === "project" ? "script.js" : fileNames[lesson.runtime] || fileNames[lesson.type] || "index.html";
 }

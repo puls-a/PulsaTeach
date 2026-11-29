@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { javascriptTrack } from "../../src/content/javascriptTrack.js";
+import { resolveLocaleValue } from "../../src/localeValue.js";
 
 const project = javascriptTrack.modules.find((item) => item.id === "js-async-resilience")
   .lessons.find((lesson) => lesson.id === "js-hardening-api-lab");
@@ -26,6 +27,13 @@ test("API resilience project validates async behavior with the isolated mock net
   await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
   await expect(page.getByText(`${project.tests.length}/${project.tests.length}`, { exact: true })).toBeVisible();
   await expect(page.getByText(/Le dashboard termine le chargement|The dashboard finishes loading/)).toBeVisible();
+  const broken = project.solution.replace("if (attempt === 1 ||", "if (attempt === 2 ||");
+  expect(broken).not.toBe(project.solution);
+  if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: /Coder|Code/ }).click();
+  await editor.fill(broken);
+  await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
+  await expect(page.getByText(/404 n'est jamais retenté|404 is never retried/)).toBeVisible();
+  await expect(page.getByText(`${project.tests.length}/${project.tests.length}`, { exact: true })).toHaveCount(0);
 });
 
 test("counter project checks its state transition instead of code markers alone", async ({ page }, testInfo) => {
@@ -45,7 +53,7 @@ test("accessible modal supports focus return, Escape, and a live status", async 
   await page.goto("/learn/javascript/js-dom-production/js-hardening-accessible-modal", { waitUntil: "networkidle" });
   if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: /Coder|Code/ }).click();
   const editor = page.getByRole("textbox", { name: /Éditeur de code PulsaTeach|PulsaTeach code editor/ });
-  await editor.fill(modalLesson.solution);
+  await editor.fill(resolveLocaleValue(modalLesson.solution, "fr"));
   await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
   await expect(page.getByText(`${modalLesson.tests.length}/${modalLesson.tests.length}`, { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: /Aperçu live|Live preview/ }).click();
@@ -64,11 +72,39 @@ test("accessible modal supports focus return, Escape, and a live status", async 
   await expect(trigger).toBeFocused();
 });
 
+test("DOM markup with behavioral keywords but no handlers fails the live checks", async ({ page }, testInfo) => {
+  for (const lesson of [modalLesson, taskLesson]) {
+    await page.goto(`/learn/javascript/js-dom-production/${lesson.id}`, { waitUntil: "networkidle" });
+    if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: /Coder|Code/ }).click();
+    const markerOnly = resolveLocaleValue(lesson.solution, "fr").replace(/<script>[\s\S]*?<\/script>/, "<script>/* querySelector addEventListener focus click textContent */</script>");
+    await page.getByRole("textbox", { name: /Éditeur de code PulsaTeach|PulsaTeach code editor/ }).fill(markerOnly);
+    await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
+    await expect(page.getByText(`${lesson.tests.length}/${lesson.tests.length}`, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(lesson.id === modalLesson.id ? /Escape ferme et rend le focus/ : /Une saisie HTML est affichée comme du texte/)).toBeVisible();
+  }
+});
+
+test("English DOM artifacts keep their controls and behavioral validation localized", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Passer en anglais" }).click();
+  for (const lesson of [modalLesson, taskLesson]) {
+    await page.goto(`/learn/javascript/js-dom-production/${lesson.id}`, { waitUntil: "networkidle" });
+    if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: "Code" }).click();
+    await page.getByRole("textbox", { name: "PulsaTeach code editor" }).fill(resolveLocaleValue(lesson.solution, "en"));
+    await page.getByRole("button", { name: /Check my code/ }).click();
+    await expect(page.getByText(`${lesson.tests.length}/${lesson.tests.length}`, { exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "Live preview" }).click();
+    const preview = page.frameLocator('iframe[title="PulsaTeach preview"]');
+    if (lesson.id === modalLesson.id) await expect(preview.getByRole("button", { name: "Open" })).toBeVisible();
+    else await expect(preview.getByRole("textbox", { name: "Task" })).toBeVisible();
+  }
+});
+
 test("task renderer adds, completes, removes, and announces a task", async ({ page }, testInfo) => {
   await page.goto("/learn/javascript/js-dom-production/js-hardening-task-renderer", { waitUntil: "networkidle" });
   if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: /Coder|Code/ }).click();
   const editor = page.getByRole("textbox", { name: /Éditeur de code PulsaTeach|PulsaTeach code editor/ });
-  await editor.fill(taskLesson.solution);
+  await editor.fill(resolveLocaleValue(taskLesson.solution, "fr"));
   await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
   await expect(page.getByText(`${taskLesson.tests.length}/${taskLesson.tests.length}`, { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: /Aperçu live|Live preview/ }).click();
@@ -153,12 +189,25 @@ test("DOM forms module lessons produce their promised browser-visible effects", 
     await page.goto(`/learn/javascript/${module.id}/${lessonId}`, { waitUntil: "networkidle" });
     if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: /Coder|Code/ }).click();
     const editor = page.getByRole("textbox", { name: /Éditeur de code PulsaTeach|PulsaTeach code editor/ });
+    await editor.fill("");
     await editor.fill(lesson.solution);
     await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
     await expect(page.getByText(`${lesson.tests.length}/${lesson.tests.length}`, { exact: true })).toBeVisible();
     await page.getByRole("tab", { name: /Aperçu live|Live preview/ }).click();
     await verify(page.frameLocator('iframe[title="PulsaTeach preview"]'));
   }
+});
+
+test("DOM forms reject marker-only code that leaves the preview unchanged", async ({ page }, testInfo) => {
+  const lesson = javascriptTrack.modules.find((item) => item.id === "js-dom-forms").lessons.find((item) => item.id === "js-dom-forms-input-value");
+  await page.goto(`/learn/javascript/js-dom-forms/${lesson.id}`, { waitUntil: "networkidle" });
+  if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: "Coder" }).click();
+  const editor = page.getByRole("textbox", { name: /Éditeur de code PulsaTeach|PulsaTeach code editor/ });
+  await editor.fill("");
+  await editor.fill("const ignored = `field.value trim #task`;");
+  await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
+  await expect(page.getByText(`3/${lesson.tests.length}`, { exact: true })).toBeVisible();
+  await expect(page.getByText("L'interaction produit réellement le résultat annoncé dans l'aperçu")).toBeVisible();
 });
 
 test("storage event announces cross-tab changes in the DOM preview", async ({ page }, testInfo) => {

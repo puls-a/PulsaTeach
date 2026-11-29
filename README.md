@@ -49,7 +49,7 @@ Le produit combine une expérience apprenant publique, un catalogue pédagogique
 | Catalogue public | 3 parcours, 234 leçons pré-rendues et indexées |
 | URLs publiques | 251 URLs dans le sitemap |
 | Tests automatisés | Vitest, Supertest, Playwright, Supabase E2E, Lighthouse |
-| Glossaire | 574 termes bilingues reliés au catalogue |
+| Glossaire | 582 termes bilingues reliés au catalogue |
 | Qualité | `npm run validate` bloque lint, tests, audits, build, SEO et bundle |
 
 ## Expérience Produit

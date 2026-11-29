@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { rolesFromUser } from "../../server/authRoles.js";
+import { canManageContent } from "../../src/authRoles.js";
+
+test("guest never sees author controls, even with local development tooling", () => {
+  expect(canManageContent(null)).toBe(false);
+});
 
 describe("rolesFromUser", () => {
   test("accepts roles from server-controlled app metadata", () => {

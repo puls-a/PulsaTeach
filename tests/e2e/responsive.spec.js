@@ -181,11 +181,16 @@ test("tools lesson rich content stays inside mobile viewport", async ({ page }, 
 test("captures long learning pages on desktop and mobile", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium");
   for (const target of [
+    { name: "home-mobile", route: "/", width: 390, height: 900 },
+    { name: "catalog-mobile", route: "/catalog", width: 390, height: 900 },
+    { name: "about-desktop", route: "/about", width: 1440, height: 900 },
+    { name: "signup-mobile", route: "/signup", width: 390, height: 900 },
     { name: "tools-mobile", route: "/learn/tools/tools-setup/tools-01-vscode", width: 390, height: 900 },
     { name: "html-desktop", route: "/learn/html/html-getting-started/html-00-what-html-does", width: 1440, height: 1100 }
   ]) {
     await page.setViewportSize({ width: target.width, height: target.height });
     await page.goto(target.route);
+    await page.locator("main h1").first().waitFor({ state: "visible" });
     const consent = page.getByRole("button", { name: /Tout accepter|Accept all/ });
     if (await consent.isVisible()) await consent.click();
     await page.locator("main").screenshot({ path: testInfo.outputPath(`${target.name}.png`) });

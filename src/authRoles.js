@@ -1,4 +1,5 @@
 export function canManageContent(user) {
+  if (!user) return false;
   if (import.meta.env.DEV && import.meta.env.VITE_ADMIN_ACCESS_KEY) return true;
   const metadata = user?.app_metadata || {};
   const roles = Array.isArray(metadata.roles) ? metadata.roles : [metadata.role].filter(Boolean);

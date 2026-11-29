@@ -26,7 +26,7 @@ const trackPresentation = {
 
 export default function CurriculumHub({ locale = "fr" }) {
   const { user } = useSupabaseSession();
-  const { tracks, loading, error, reload } = useLearningTracks({ remoteCatalog: true, mode: "summary", freshCatalog: Boolean(user) });
+  const { tracks, loading, error, reload } = useLearningTracks({ remoteCatalog: Boolean(user), mode: "summary", freshCatalog: Boolean(user) });
   const [query, setQuery] = useState("");
   const [progress, setProgress] = useState(readProgress);
   const courseDrafts = useMemo(readCourseDrafts, []);
@@ -111,7 +111,7 @@ function CourseCard({ track, locale }) {
   const modules = track.isSummary ? Number(track.moduleCount || 0) : Array.isArray(track.modules) ? track.modules.length : Number(track.modules || 0);
   const lessons = countLessons(track);
   return (
-    <article className="group grid gap-5 bg-white px-4 py-7 transition-colors hover:bg-slate-50 sm:px-6 lg:grid-cols-[4rem_1fr_auto] lg:items-center">
+    <article className="group grid gap-5 bg-white px-4 py-7 transition-colors hover:bg-slate-50 focus-within:bg-indigo-50/40 sm:px-6 lg:grid-cols-[4rem_1fr_auto] lg:items-center">
       <span className={`grid size-12 place-items-center rounded-md ${presentation.tone}`}><Icon className="size-6" /></span>
       <div>
         <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-500"><span>{localize(track.level, locale)}</span><span aria-hidden="true">·</span><span>{modules} {modules === 1 ? (locale === "fr" ? "module" : "module") : "modules"}</span><span aria-hidden="true">·</span><span>{lessons} {locale === "fr" ? "leçons" : "lessons"}</span></div>
