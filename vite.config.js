@@ -2,6 +2,13 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  define: {
+    __PULSATEACH_DEPLOYMENT__: JSON.stringify({
+      isoDate: process.env.VERCEL_DEPLOYMENT_ID ? new Date().toISOString() : null,
+      commit: process.env.VERCEL_GIT_COMMIT_SHA || null,
+      deploymentId: process.env.VERCEL_DEPLOYMENT_ID || null
+    })
+  },
   plugins: [react(), {
     name: "preview-media-cors",
     configureServer(server) {

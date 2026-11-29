@@ -54,8 +54,11 @@ export default function AppFooter({ locale }) {
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-2xl text-xs leading-5 text-slate-400 sm:text-sm">
-            {"\u00a9"} 2026 PulsaTeach {"\u00b7"} {fr ? "Derni\u00e8re mise en ligne" : "Last deployment"} :{" "}
-            <time dateTime={deploymentInfo.isoDate}>{deploymentInfo.label[locale]}</time>
+            {"\u00a9"} {new Date().getFullYear()} PulsaTeach {"\u00b7"} {deploymentInfo ? <>
+              {fr ? "Derni\u00e8re mise en ligne" : "Last deployment"} :{" "}
+              <time dateTime={deploymentInfo.isoDate}>{deploymentInfo.label[locale]}</time>
+              {deploymentInfo.commit && <> {"\u00b7"} <a href={`https://github.com/puls-a/PulsaTeach/commit/${deploymentInfo.commit}`} target="_blank" rel="noopener noreferrer" className="font-mono text-slate-300 underline underline-offset-2 hover:text-white" aria-label={fr ? `Voir le commit ${deploymentInfo.commit.slice(0, 7)} sur GitHub` : `View commit ${deploymentInfo.commit.slice(0, 7)} on GitHub`}>{deploymentInfo.commit.slice(0, 7)}</a></>}
+            </> : (fr ? "Version de d\u00e9veloppement" : "Development build")}
           </p>
           <a href="https://pulsaflow.fr" target="_blank" rel="noopener noreferrer" className="pulsaflow-badge inline-flex w-fit items-center gap-1 self-start rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.06em] text-slate-300 transition hover:-translate-y-0.5 hover:bg-white/10 hover:text-white sm:self-auto" aria-label="Powered by PulsaFlow">
             <span className="pulsaflow-badge-dot size-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
