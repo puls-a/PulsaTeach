@@ -48,12 +48,13 @@ export function createPreviewErrorBridge(parentOrigin) {
   </script>`;
 }
 
-export function createComputedStyleBridge(parentOrigin) {
+export function createComputedStyleBridge(parentOrigin = globalThis.window?.location?.origin) {
   const targetOrigin = JSON.stringify(parentOrigin || "*");
   return `<script>
     (function () {
       const targetOrigin = ${targetOrigin};
       window.addEventListener("message", function (event) {
+        if (event.source !== parent || (targetOrigin !== "*" && event.origin !== targetOrigin)) return;
         const data = event.data;
         if (data?.type !== "pulsateach-computed-style-request" || !Array.isArray(data.checks)) return;
         const results = data.checks.slice(0, 20).map(function (check) {
@@ -127,7 +128,7 @@ export function createPreviewFormBridge(locale) {
 }
 
 export function isAllowedPreviewMessage(event, iframeWindow) {
-  if (!iframeWindow || event.source !== iframeWindow) return false;
+  if (!iframeWindow || event.source !== iframeWindow || event.origin !== "null") return false;
   const type = event.data?.type;
   return type === "pulsateach-preview-error" || type === "pulsateach-preview-ready" || type === "pulsateach-computed-style-result";
 }

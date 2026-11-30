@@ -106,14 +106,17 @@ export function runDomScenario(doc, scenario) {
   return list.children.length === 0 && status.textContent.trim() !== '';
 }
 
-export function createDomScenarioBridge() {
+export function createDomScenarioBridge(parentOrigin = globalThis.window?.location?.origin) {
+  const targetOrigin = JSON.stringify(parentOrigin || "*");
   return `<script>
     const runDomScenario = ${runDomScenario.toString()};
+    const expectedOrigin = ${targetOrigin};
     window.addEventListener('message', function (event) {
+      if (event.source !== parent || (expectedOrigin !== '*' && event.origin !== expectedOrigin)) return;
       if (event.data?.type !== 'pulsateach-dom-scenario-request') return;
       let pass = false;
       try { pass = runDomScenario(document, event.data.scenario) === true; } catch { /* A broken learner solution fails the scenario. */ }
-      parent.postMessage({ type: 'pulsateach-dom-scenario-result', requestId: event.data.requestId, pass }, '*');
+      parent.postMessage({ type: 'pulsateach-dom-scenario-result', requestId: event.data.requestId, pass }, expectedOrigin);
     });
   </script>`;
 }
