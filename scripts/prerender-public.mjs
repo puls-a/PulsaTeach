@@ -138,7 +138,7 @@ function trackCard(track) {
   const firstLesson = firstModule.lessons[0];
   const lessons = track.modules.reduce((sum, module) => sum + module.lessons.length, 0);
   const modules = track.modules.map((module) => `<li>${escapeHtml(module.title.fr)} — ${module.lessons.length} leçons</li>`).join("");
-  return `<article><h3>${escapeHtml(track.title.fr)}</h3><p>${escapeHtml(track.summary.fr)}</p><p>${lessons} leçons · ${track.modules.length} modules · gratuit · français et anglais</p><ul>${modules}</ul><a href="/learn/${track.id}/${firstModule.id}/${firstLesson.id}">Commencer ${escapeHtml(track.title.fr)}</a></article>`;
+  return `<article><h3>${escapeHtml(track.title.fr)}</h3><p>${escapeHtml(track.summary.fr)}</p><p>${lessons} leçons · ${track.modules.length} ${track.modules.length === 1 ? "module" : "modules"} · gratuit · français et anglais</p><ul>${modules}</ul><a href="/learn/${track.id}/${firstModule.id}/${firstLesson.id}">Commencer ${escapeHtml(track.title.fr)}</a></article>`;
 }
 
 function lessonBody(track, module, lesson) {
@@ -151,7 +151,7 @@ function lessonBody(track, module, lesson) {
   const checkItems = course.check || course.checklist || pedagogy.correction || [];
   const objectives = objectiveItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
   const checks = checkItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-  return `<main><nav><a href="/catalog">Formations</a> / ${escapeHtml(track.title.fr)} / ${escapeHtml(module.title.fr)}</nav><article><h1>${escapeHtml(lesson.title.fr)}</h1><p>${escapeHtml(lesson.brief?.fr || "")}</p><section><h2>Objectifs de la leçon</h2><ul>${objectives}</ul></section>${sections}<section><h2>Vocabulaire lié</h2><ul>${vocabulary}</ul></section><section><h2>Validation</h2><ul>${checks}</ul><p>${escapeHtml(course.summary || "")}</p></section><p><a href="/learn/${track.id}/${module.id}/${lesson.id}">Ouvrir la leçon interactive</a></p></article></main>`;
+  return `<main><nav><a href="/catalog">Formations</a> / ${escapeHtml(track.title.fr)} / ${escapeHtml(module.title.fr)}</nav><article><h1>${escapeHtml(lesson.title.fr)}</h1><p>${escapeHtml(lesson.brief?.fr || "")}</p><section><h2>Objectifs de la leçon</h2><ul>${objectives}</ul></section>${sections}<section><h2>Vocabulaire lié</h2><ul>${vocabulary}</ul></section><section><h2>Validation</h2><ul>${checks}</ul><p>${escapeHtml(course.summary || "")}</p></section><p><a href="/formations/${track.id}">Voir le programme de ${escapeHtml(track.title.fr)}</a></p></article></main>`;
 }
 
 function lessonTotal() {
