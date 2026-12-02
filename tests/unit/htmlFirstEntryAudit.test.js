@@ -57,4 +57,19 @@ describe("HTML first entry contract (PT-01/PT-02)", () => {
       expect(lesson.course[locale].sections.flatMap((section) => section.paragraphs).join(" ")).not.toContain(lesson.id);
     }
   });
+
+  test("states measurable goals and reserves the literal answer for the third hint", () => {
+    for (const locale of ["fr", "en"]) {
+      const content = lesson.pedagogy[locale];
+      expect(content.objectives).toHaveLength(3);
+      expect(content.objectives.join(" ")).toContain("h1");
+      expect(content.objectives.join(" ")).toContain("p");
+      expect(lesson.guide[locale].objectives).toEqual(content.objectives);
+      expect(content.hints).toHaveLength(3);
+      expect(content.hints[0]).not.toContain("<h1>");
+      expect(content.hints[1]).not.toContain("<h1>");
+      expect(content.hints[2]).toContain("<h1>");
+      expect(content.hints[2]).toContain("<p>");
+    }
+  });
 });

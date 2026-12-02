@@ -134,7 +134,7 @@ export function createCssModuleGroup(entries, startIndex = 0, projectModuleIds =
       deliverable: { fr: profile.project[0], en: profile.project[1] },
       importance: { fr: `${title[0]} compte parce que ${profile.risk[0]}.`, en: `${title[1]} matters because ${profile.risk[1]}.` },
       prerequisites: { fr: moduleIndex ? ["Avoir termine les modules CSS précédents", "Savoir lire un sélecteur"] : ["Connaitre HTML de base", "Savoir lancer les tests"], en: moduleIndex ? ["Complete previous CSS modules", "Know how to read a selector"] : ["Know basic HTML", "Know how to run tests"] },
-      outcomes: { fr: ["Ecrire une règle courte", `Prouver que ${profile.proof[0]}`, "Valider sans deviner"], en: ["Write a short rule", `Prove that ${profile.proof[1]}`, "Validate without guessing"] },
+      outcomes: { fr: ["Écrire une règle courte", `Prouver que ${profile.proof[0]}`, "Valider sans deviner"], en: ["Write a short rule", `Prove that ${profile.proof[1]}`, "Validate without guessing"] },
       vocabulary: checks.map((item) => item.replace(/[():.-]/g, " ").trim()).slice(0, 6),
       mastery: { fr: ["Le composant ne déborde pas", "Les états restent visibles", "Les choix sont justifiés"], en: ["The component does not overflow", "States remain visible", "Choices are justified"] },
       lessons,
@@ -456,7 +456,7 @@ function quizFor(moduleId, title, index, profile, selector, checks) {
   const brief = { fr: `Diagnostique ${title[0]} comme une revue CSS : risque, preuve et correction minimale.`, en: `Diagnose ${title[1]} like a CSS review: risk, evidence, and minimal fix.` };
   const explanation = { fr: `Le bon choix prouve que ${profile.proof[0]}.`, en: `The right choice proves that ${profile.proof[1]}.` };
   const choices = [
-    { id: "proof", label: { fr: "Ecrire une règle courte puis vérifier le rendu et les tests", en: "Write a short rule, then verify preview and tests" } },
+    { id: "proof", label: { fr: "Écrire une règle courte puis vérifier le rendu et les tests", en: "Write a short rule, then verify preview and tests" } },
     { id: "random", label: { fr: "Essayer des valeurs au hasard", en: "Try random values" } },
     { id: "desktop", label: { fr: "Ne regarder que le desktop", en: "Check desktop only" } }
   ];
@@ -482,7 +482,7 @@ function quizFor(moduleId, title, index, profile, selector, checks) {
     explanation,
     questions: [
       { id: `${id}-single`, type: "single", prompt, choices, answer: "proof", explanation },
-      { id: `${id}-multiple`, type: "multiple", prompt: { fr: "Quelles preuves sont utiles avant de valider ?", en: "Which evidence is useful before validating?" }, choices: [{ id: "preview", label: { fr: "Rendu compare avant/apres", en: "Before/after preview" } }, { id: "devtools", label: { fr: "Règle active dans DevTools", en: "Active rule in DevTools" } }, { id: "guess", label: { fr: "Valeur choisie au hasard", en: "Random value" } }], answer: ["preview", "devtools"], explanation },
+      { id: `${id}-multiple`, type: "multiple", prompt: { fr: "Quelles preuves sont utiles avant de valider ?", en: "Which evidence is useful before validating?" }, choices: [{ id: "preview", label: { fr: "Rendu compare avant/après", en: "Before/after preview" } }, { id: "devtools", label: { fr: "Règle active dans DevTools", en: "Active rule in DevTools" } }, { id: "guess", label: { fr: "Valeur choisie au hasard", en: "Random value" } }], answer: ["preview", "devtools"], explanation },
       { id: `${id}-tf`, type: "true-false", prompt: { fr: "Vrai ou faux : une règle responsive doit etre vérifiée avec du contenu reel.", en: "True or false: a responsive rule should be checked with real content." }, answer: "true", explanation },
       { id: `${id}-order`, type: "ordering", prompt: { fr: "Classe la revue CSS la plus fiable.", en: "Order the most reliable CSS review." }, choices: [{ id: "read", label: { fr: "Lire le composant cible", en: "Read the target component" } }, { id: "risk", label: { fr: `Nommer le risque : ${profile.risk[0]}`, en: `Name the risk: ${profile.risk[1]}` } }, { id: "fix", label: { fr: "Ajouter la plus petite règle utile", en: "Add the smallest useful rule" } }, { id: "prove", label: { fr: `Prouver que ${profile.proof[0]}`, en: `Prove that ${profile.proof[1]}` } }], answer: ordered, explanation },
       { id: `${id}-code`, type: "code-reading", prompt: { fr: `Lis ${selector} { ${checks[0]}: initial; }. Quel diagnostic est prioritaire ?`, en: `Read ${selector} { ${checks[0]}: initial; }. What is the priority diagnosis?` }, choices: [{ id: "risk", label: { fr: profile.risk[0], en: profile.risk[1] } }, { id: "ok", label: { fr: "Le code est forcement pret", en: "The code is necessarily ready" } }, { id: "delete", label: { fr: "Supprimer tout le CSS", en: "Delete all CSS" } }], answer: "risk", explanation },
@@ -552,14 +552,14 @@ function sections(title, brief, solution, check, selector, profile, english = fa
   const risk = english ? profile.risk[1] : profile.risk[0];
   const proof = english ? profile.proof[1] : profile.proof[0];
   return [
-    { title: english ? "Intent" : "Intention", paragraphs: [brief, english ? `${check} must answer a visible constraint, not decorate randomly.` : `${check} doit repondre à une contrainte visible, pas décorer au hasard.`], example: solution.slice(0, 220) },
-    { title: english ? "Method" : "Méthode", paragraphs: [english ? `Target ${selector}, add one useful declaration, then inspect the active rule.` : `Cible ${selector}, ajoute une declaration utile, puis inspecte la règle active.`, english ? `The risk to avoid is: ${risk}.` : `Le risque a éviter est : ${risk}.`], example: `${selector} { ${check}: ... }` },
-    { title: english ? "Validation" : "Validation", paragraphs: [english ? `${title} is complete when tests pass and ${proof}.` : `${title} est termine quand les tests passent et que ${proof}.`, english ? "Also reread focus, long text, and small screens." : "Relis aussi le focus, les textes longs et le petit écran."], example: check }
+    { title: english ? "Intent" : "Intention", paragraphs: [brief, english ? `${check} must answer a visible constraint, not decorate randomly.` : `${check} doit répondre à une contrainte visible, pas décorer au hasard.`], example: solution.slice(0, 220) },
+    { title: english ? "Method" : "Méthode", paragraphs: [english ? `Target ${selector}, add one useful declaration, then inspect the active rule.` : `Cible ${selector}, ajoute une déclaration utile, puis inspecte la règle active.`, english ? `The risk to avoid is: ${risk}.` : `Le risque à éviter est : ${risk}.`], example: `${selector} { ${check}: ... }` },
+    { title: english ? "Validation" : "Validation", paragraphs: [english ? `${title} is complete when tests pass and ${proof}.` : `${title} est terminé quand les tests passent et que ${proof}.`, english ? "Also reread focus, long text, and small screens." : "Relis aussi le focus, les textes longs et le petit écran."], example: check }
   ];
 }
 
 function guideFor(title, moduleTitle, step, profile, check, selector) {
-  return { fr: { objectives: [`Implémenter ${title.fr} sans perdre le scenario PulsaConf.`, `Relier ${check} au risque : ${profile.risk[0]}.`, `Prouver que ${profile.proof[0]}.`], prerequisites: ["Lire le sélecteur", "Comprendre la propriété ciblée", "Savoir lancer les tests"], steps: [`Identifier pourquoi ${selector} est la bonne cible.`, `Ajouter la plus petite règle utile pour ${check}.`, "Tester mobile, desktop, focus et contenu long."], mistakes: [`Sur-styliser ${title.fr} au lieu de corriger ${profile.risk[0]}.`, "Masquer le focus.", "Corriger sans regarder le rendu."] }, en: { objectives: [`Implement ${title.en} without losing the PulsaConf scenario.`, `Connect ${check} to the risk: ${profile.risk[1]}.`, `Prove that ${profile.proof[1]}.`], prerequisites: ["Read the selector", "Understand the target property", "Know how to run tests"], steps: [`Identify why ${selector} is the right target.`, `Add the smallest useful rule for ${check}.`, "Test mobile, desktop, focus, and long content."], mistakes: [`Over-styling ${title.en} instead of fixing ${profile.risk[1]}.`, "Hiding focus.", "Fixing without checking preview."] } };
+  return { fr: { objectives: [`Implémenter ${title.fr} sans perdre le scénario PulsaConf.`, `Relier ${check} au risque : ${profile.risk[0]}.`, `Prouver que ${profile.proof[0]}.`], prerequisites: ["Lire le sélecteur", "Comprendre la propriété ciblée", "Savoir lancer les tests"], steps: [`Identifier pourquoi ${selector} est la bonne cible.`, `Ajouter la plus petite règle utile pour ${check}.`, "Tester mobile, desktop, focus et contenu long."], mistakes: [`Sur-styliser ${title.fr} au lieu de corriger ${profile.risk[0]}.`, "Masquer le focus.", "Corriger sans regarder le rendu."] }, en: { objectives: [`Implement ${title.en} without losing the PulsaConf scenario.`, `Connect ${check} to the risk: ${profile.risk[1]}.`, `Prove that ${profile.proof[1]}.`], prerequisites: ["Read the selector", "Understand the target property", "Know how to run tests"], steps: [`Identify why ${selector} is the right target.`, `Add the smallest useful rule for ${check}.`, "Test mobile, desktop, focus, and long content."], mistakes: [`Over-styling ${title.en} instead of fixing ${profile.risk[1]}.`, "Hiding focus.", "Fixing without checking preview."] } };
 }
 
 function createGeneratedCssPedagogy({ course, guide, title, brief, solution = "", type = "css" }) {
@@ -601,14 +601,14 @@ function createGeneratedCssPedagogy({ course, guide, title, brief, solution = ""
 
 function createPedagogyLocale({ title, brief, course = {}, guide = {}, solution, goodTitle, badTitle, goodExplanation, badExplanation, autonomousPrefix, next, english }) {
   const objectives = nonEmpty(guide.objectives, course.check, [
-    `Comprendre le role de ${title}.`,
+    `Comprendre le rôle de ${title}.`,
     "Appliquer une modification CSS courte.",
-    "Verifier le résultat avec le rendu et les tests."
+    "Vérifier le résultat avec le rendu et les tests."
   ]);
   const steps = nonEmpty(guide.steps, [
-    "Lire l'objectif et reperer le sélecteur cible.",
+    "Lire l'objectif et repérer le sélecteur cible.",
     "Ajouter la plus petite règle CSS qui satisfait la contrainte.",
-    "Comparer le rendu avant/apres, puis relancer les tests."
+    "Comparer le rendu avant/après, puis relancer les tests."
   ]);
 
   return {
@@ -647,8 +647,8 @@ function normalizeVocabulary(vocabulary = []) {
   if (Array.isArray(vocabulary) && vocabulary.length >= 3) return vocabulary;
   return [
     ["sélecteur", "Partie de la règle qui choisit les éléments à styliser."],
-    ["declaration", "Couple propriété/valeur qui produit un effet visible."],
-    ["preuve visuelle", "Verification du rendu sur plusieurs tailles et états."]
+    ["déclaration", "Couple propriété/valeur qui produit un effet visible."],
+    ["preuve visuelle", "Vérification du rendu sur plusieurs tailles et états."]
   ];
 }
 

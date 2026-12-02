@@ -22,6 +22,7 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
   const [hydratedLessonKey, setHydratedLessonKey] = useState(null);
   const [result, setResult] = useState(null);
   const [hintLevel, setHintLevel] = useState(0);
+  const [failedAttempts, setFailedAttempts] = useState(0);
   const [showCorrection, setShowCorrection] = useState(false);
   const [consoleOutput, setConsoleOutput] = useState("");
   const [executionError, setExecutionError] = useState("");
@@ -34,6 +35,7 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [projectVersion, setProjectVersion] = useState(null);
   const initialCodeRef = useRef(starterCode);
+  const lastFailedSourceRef = useRef(null);
   const editorRef = useRef(null);
   const panelsRef = useRef(null);
   const fullscreenButtonRef = useRef(null);
@@ -54,10 +56,12 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
     const hasSavedWork = Boolean((savedProjectDocument && (savedProjectDocument.code !== starterCode || savedProjectDocument.checkpoints?.length))
       || (savedCode !== null && savedCode !== starterCode) || (legacyCode !== null && legacyCode !== starterCode));
     initialCodeRef.current = initialCode;
+    lastFailedSourceRef.current = null;
     setCode(initialCode);
     setProjectVersion(projectDocument?.version ?? null);
     setResult(null);
     setHintLevel(0);
+    setFailedAttempts(0);
     setShowCorrection(false);
     setConsoleOutput("");
     setExecutionError("");
@@ -101,6 +105,7 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
   const previewKind = getPreviewKind(lesson);
   const localizedHints = lesson.pedagogy?.[locale]?.hints || lesson.pedagogy?.fr?.hints || [];
   const hintsCount = Math.max(1, localizedHints.length);
+  const hintLocked = lesson.id === "html-00-what-html-does" && hintLevel > 0 && failedAttempts < hintLevel;
   const passed = result?.filter((check) => check.pass).length ?? 0;
   const total = result?.length || lesson.tests.length;
   const allPassed = Boolean(result?.length) && result.every((check) => check.pass);
@@ -150,6 +155,10 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
       setResult(checks);
       const passedCount = checks.filter((check) => check.pass).length;
       const successful = passedCount === checks.length;
+      if (!successful && source !== initialCodeRef.current && source !== lastFailedSourceRef.current) {
+        lastFailedSourceRef.current = source;
+        setFailedAttempts((attempts) => attempts + 1);
+      }
       setExecutionStatus(successful ? "passed" : "failed");
       recordAttempt({ lessonId: lesson.id, trackId: activeTrack.id, moduleId: activeModule.id, passed: passedCount, total: checks.length }).catch(() => {});
       recordLearningEvent({ eventType: checks.every((check) => check.pass) ? "lesson_completed" : "tests_failed", lessonId: lesson.id, trackId: activeTrack.id, payload: { passed: passedCount, total: checks.length, failedTests: checks.filter((check) => !check.pass).map((check) => check.label || check.id) } }).catch(() => {});
@@ -227,7 +236,7 @@ export default function LessonWorkspace({ QuizComponent, activeTrack, activeModu
       <FocusTabs locale={locale} active={focusPanel} onChange={setFocusPanel} />
       <div ref={panelsRef} className="xl:grid xl:min-h-0 xl:flex-1" style={{ gridTemplateColumns: `${panelWidths[0]}fr 0.5rem ${panelWidths[1]}fr 0.5rem ${panelWidths[2]}fr` }}>
         <section id="lesson-panel-learn" role="tabpanel" aria-labelledby="lesson-tab-learn" tabIndex={0} className={`${focusPanel === "learn" ? "flex" : "hidden"} min-h-[calc(100dvh-9rem)] min-w-0 flex-col border-r border-white/15 xl:flex xl:min-h-0`}>
-           <InstructionsPanel lesson={lesson} locale={locale} trackLessonCount={activeTrack.modules.reduce((sum, module) => sum + module.lessons.length, 0)} hintLevel={hintLevel} hintsCount={hintsCount} note={note} setNote={setNote} copied={copied} isBookmarked={isBookmarked} isCompleted={isCompleted} showCorrection={showCorrection} onHint={() => setHintLevel((value) => Math.min(value + 1, hintsCount))} onCopy={() => { copyLessonLink(); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onToggleBookmark={onToggleBookmark} onCorrection={() => { setShowCorrection(true); setWorkspacePanel("tests"); setFocusPanel("results"); }} />
+           <InstructionsPanel lesson={lesson} locale={locale} trackLessonCount={activeTrack.modules.reduce((sum, module) => sum + module.lessons.length, 0)} hintLevel={hintLevel} hintLocked={hintLocked} hintsCount={hintsCount} note={note} setNote={setNote} copied={copied} isBookmarked={isBookmarked} isCompleted={isCompleted} showCorrection={showCorrection} onHint={() => setHintLevel((value) => Math.min(value + 1, hintsCount))} onCopy={() => { copyLessonLink(); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onToggleBookmark={onToggleBookmark} onCorrection={() => { setShowCorrection(true); setWorkspacePanel("tests"); setFocusPanel("results"); }} />
         </section>
         <ResizeHandle index={0} locale={locale} position={panelWidths[0]} min={18} max={100 - 28 - panelWidths[2]} onPointerDown={beginResize} onPointerMove={resizePanels} onPointerUp={endResize} onPositionChange={setDividerPosition} />
         <section id="lesson-panel-code" role="tabpanel" aria-labelledby="lesson-tab-code" tabIndex={0} className={`${focusPanel === "code" ? "flex" : "hidden"} min-h-[calc(100dvh-9rem)] min-w-0 flex-col border-r border-white/15 xl:flex xl:min-h-0`}>
@@ -277,7 +286,7 @@ function ResizeHandle({ index, locale, position, min, max, onPointerDown, onPoin
   );
 }
 
-function InstructionsPanel({ lesson, locale, trackLessonCount, hintLevel, hintsCount, note, setNote, copied, isBookmarked, isCompleted, showCorrection, onHint, onCopy, onToggleBookmark, onCorrection }) {
+function InstructionsPanel({ lesson, locale, trackLessonCount, hintLevel, hintLocked, hintsCount, note, setNote, copied, isBookmarked, isCompleted, showCorrection, onHint, onCopy, onToggleBookmark, onCorrection }) {
   const course = lesson.course?.[locale] || lesson.course?.fr || lesson.course?.en;
   const guide = lesson.guide?.[locale] || lesson.guide?.fr || lesson.guide?.en;
   const pedagogy = lesson.pedagogy?.[locale] || lesson.pedagogy?.fr;
@@ -296,11 +305,12 @@ function InstructionsPanel({ lesson, locale, trackLessonCount, hintLevel, hintsC
         {guide && <details className="mt-6 border border-white/15 bg-white/5 p-4"><summary className="cursor-pointer font-bold">{locale === "fr" ? "Préparer l’exercice et éviter les pièges" : "Prepare the exercise and avoid traps"}</summary><div className="grid gap-5 md:grid-cols-2"><InstructionList title={locale === "fr" ? "Prérequis" : "Prerequisites"} items={guide.prerequisites || pedagogy?.prerequisites} /><InstructionList title={locale === "fr" ? "Objectifs" : "Objectives"} items={guide.objectives} /><InstructionList title={locale === "fr" ? "Méthode" : "Method"} items={guide.steps} /><InstructionList title={locale === "fr" ? "Erreurs fréquentes" : "Common mistakes"} items={guide.mistakes} /></div>{pedagogy?.comparison && <PracticeComparison comparison={pedagogy.comparison} locale={locale} />}{pedagogy?.autonomous && <div className="mt-5 border-l-4 border-indigo-400 bg-white/5 px-4 py-3"><h4 className="text-xs font-black uppercase tracking-[.1em] text-indigo-200">{locale === "fr" ? "Défi autonome" : "Independent challenge"}</h4><p className="mt-2 text-sm leading-6 text-slate-200">{pedagogy.autonomous}</p></div>}</details>}
         {pedagogy?.guided?.length > 0 && <section className="mt-6 border border-white/15 p-4"><h3 className="font-bold text-indigo-200">{locale === "fr" ? "Pratique guidée" : "Guided practice"}</h3><InstructionList items={pedagogy.guided} /></section>}
         <ProgressiveHints pedagogy={lesson.pedagogy} fallback={lesson.hint} level={hintLevel} locale={locale} />
+        {hintLocked && <p className="mt-2 text-sm leading-6 text-amber-200" role="status">{locale === "fr" ? "Relance les tests après une modification pour débloquer l'indice suivant." : "Run the checks again after an edit to unlock the next hint."}</p>}
         <div className="mt-6"><NotesPanel lessonId={lesson.id} locale={locale} note={note} setNote={setNote} /></div>
         {lesson.type === "project" && <ProjectRubric lesson={lesson} locale={locale} />}
         <SkillChips skills={lesson.skills} />
         <div className="mt-6 flex flex-wrap gap-2">
-          <ActionButton onClick={onHint} icon={Lightbulb}>{locale === "fr" ? `Indice ${Math.min(hintLevel + 1, hintsCount)}` : "Next hint"}</ActionButton>
+          <ActionButton onClick={onHint} icon={Lightbulb} disabled={hintLocked}>{locale === "fr" ? `Indice ${Math.min(hintLevel + 1, hintsCount)}` : "Next hint"}</ActionButton>
           <ActionButton onClick={onCopy} icon={Copy}>{copied ? (locale === "fr" ? "Copié" : "Copied") : (locale === "fr" ? "Lien" : "Link")}</ActionButton>
           <ActionButton onClick={onToggleBookmark} icon={isBookmarked ? BookmarkCheck : Bookmark}>{isBookmarked ? (locale === "fr" ? "Sauvé" : "Saved") : (locale === "fr" ? "Favori" : "Save")}</ActionButton>
           <ActionButton onClick={onCorrection} icon={Eye}>{locale === "fr" ? "Correction" : "Correction"}</ActionButton>

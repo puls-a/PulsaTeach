@@ -1,4 +1,5 @@
 import { learningTracks } from "../src/content/allTrackRegistry.js";
+import { findMissingFrenchAccents } from "./french-text-check.mjs";
 
 const mojibakePattern = /Ã|Â|â€™|â€œ|â€|ðŸ/;
 const genericFragments = [
@@ -26,6 +27,17 @@ for (const track of learningTracks) {
 
     if (mojibakePattern.test(serialized)) {
       failures.push(`${label}: contient du texte mal encodé (mojibake).`);
+    }
+    if (["html", "css", "javascript"].includes(track.id)) {
+      const frenchText = [lesson.title?.fr, lesson.brief?.fr, lesson.course?.fr?.introduction,
+        ...(lesson.course?.fr?.sections || []).flatMap((section) => [section.title, ...(section.paragraphs || [])]),
+        ...(lesson.course?.fr?.vocabulary || []).flat(), ...(lesson.guide?.fr?.objectives || []),
+        ...(lesson.guide?.fr?.steps || []), ...(lesson.guide?.fr?.mistakes || []),
+        ...(lesson.pedagogy?.fr?.objectives || []), ...(lesson.pedagogy?.fr?.hints || []),
+        ...((lesson.questions || []).flatMap((question) => [question.prompt?.fr, ...(question.choices || []).map((choice) => choice.label?.fr)]))
+      ].filter((value) => typeof value === "string").join(" ");
+      const typos = findMissingFrenchAccents(frenchText);
+      if (typos.length) failures.push(`${label}: accents français manquants (${typos.join(", ")}).`);
     }
 
     const intro = lesson.course?.fr?.introduction;

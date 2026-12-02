@@ -54,6 +54,6 @@ export function CompletionBanner({ locale, onNext, hasNext, projectId }) {
   );
 }
 
-export function ActionButton({ icon: Icon, onClick, children }) {
-  return <button type="button" onClick={onClick} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigoPop"><Icon className="size-4" />{children}</button>;
+export function ActionButton({ icon: Icon, onClick, children, disabled = false }) {
+  return <button type="button" onClick={onClick} disabled={disabled} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigoPop disabled:cursor-not-allowed disabled:opacity-60"><Icon className="size-4" />{children}</button>;
 }

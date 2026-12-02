@@ -41,6 +41,45 @@ for (const locale of ["fr", "en"]) {
   });
 }
 
+for (const locale of ["fr", "en"]) {
+  test(`first HTML hints unlock only after distinct failed edits in ${locale}`, async ({ page }, testInfo) => {
+    await page.goto("/");
+    if (locale === "en") await page.getByRole("button", { name: "Passer en anglais" }).click();
+    await page.goto(route);
+    const isMobile = testInfo.project.name === "mobile-chromium";
+    const readInstructions = async () => { if (isMobile) await page.getByRole("tab", { name: locale === "fr" ? "Comprendre" : "Learn" }).click(); };
+    const readCode = async () => { if (isMobile) await page.getByRole("tab", { name: locale === "fr" ? "Coder" : "Code" }).click(); };
+    const hint = (index) => page.getByRole("button", { name: locale === "fr" ? `Indice ${index}` : "Next hint" });
+    await readInstructions();
+    await hint(1).click();
+    await expect(page.getByText(locale === "fr" ? /Une page a un sujet principal/ : /A page has a main topic/)).toBeVisible();
+    await expect(hint(2)).toBeDisabled();
+    await readCode();
+    const editor = page.getByRole("textbox", { name: /Éditeur de code PulsaTeach|PulsaTeach code editor/ });
+    await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
+    await expect(page.getByText("3/5", { exact: true })).toBeVisible();
+    await readInstructions();
+    await expect(hint(2)).toBeDisabled();
+    await readCode();
+    await editor.fill("");
+    await editor.fill("<h1>PulsaConf 2026</h1>");
+    await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
+    await expect(page.getByText("4/5", { exact: true })).toBeVisible();
+    await readInstructions();
+    await hint(2).click();
+    await expect(page.getByText(locale === "fr" ? /Chaque rôle utilise une balise ouvrante/ : /Each role uses an opening/)).toBeVisible();
+    await expect(hint(3)).toBeDisabled();
+    await readCode();
+    await editor.fill("");
+    await editor.fill("<h1>PulsaConf 2026</h1><p>Draft</p>");
+    await page.getByRole("button", { name: /Vérifier mon code|Check my code/ }).click();
+    await expect(page.getByText("4/5", { exact: true })).toBeVisible();
+    await readInstructions();
+    await hint(3).click();
+    await expect(page.getByText(locale === "fr" ? /Place « PulsaConf 2026 » entre <h1>/ : /Place “PulsaConf 2026” between <h1>/)).toBeVisible();
+  });
+}
+
 test("autosave, optional merge and repeat validation preserve code and XP", async ({ page }, testInfo) => {
   await page.goto(route);
   if (testInfo.project.name === "mobile-chromium") await page.getByRole("tab", { name: /Coder|Code/ }).click();

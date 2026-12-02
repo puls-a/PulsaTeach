@@ -11,7 +11,7 @@ const cssIntroPreview = T(
 function introCssLesson({ id, title, brief, starterCode, solution, tests, hint, example, xp = 28 }) {
   const base = cssLesson(id, title, brief.fr, starterCode, ".course-card", ["color"], xp);
   const course = introCourse(title, brief, example);
-  const guide = introGuide(title);
+  const guide = introGuide(title, brief);
   return {
     ...base,
     brief,
@@ -30,20 +30,20 @@ function introCssLesson({ id, title, brief, starterCode, solution, tests, hint, 
 function introCourse(title, brief, example) {
   return {
     fr: {
-      introduction: `Dans ${title[0]}, tu installes une méthode CSS humaine avant de chercher un effet visuel spectaculaire : intention, sélecteur, declaration et preuve dans le navigateur.`,
+      introduction: `Dans ${title[0]}, tu relies une intention, un sélecteur, une déclaration et une preuve visible dans le navigateur.`,
       sections: [
         { title: "Pourquoi cette étape existe", paragraphs: [brief.fr, "CSS devient fiable quand chaque règle répond à un problème visible : lisibilité, espace, contraste, mise en page ou état interactif."], example },
-        { title: "Méthode de travail", paragraphs: ["Commence par nommer l'intention, cible le plus petit composant utile, puis ajoute une declaration courte.", "Observe ensuite le rendu dans le navigateur et l'onglet Styles des DevTools avant d'ajouter une autre règle."], example: ".course-card {\n  property: value;\n}" },
-        { title: "Piege frequent", paragraphs: ["Changer des valeurs au hasard peut donner un joli résultat une fois, mais ne prouve ni contraste, ni responsive, ni focus.", "Une correction CSS doit rester explicable quand le contenu devient plus long ou quand l'écran change."], example: ".card {\n  color: red;\n}" }
+        { title: "Méthode de travail", paragraphs: ["Commence par nommer l'intention, cible le plus petit composant utile, puis ajoute une déclaration courte.", "Observe ensuite le rendu dans le navigateur et l'onglet Styles des DevTools avant d'ajouter une autre règle."], example: ".notice {\n  padding: 1rem;\n}" },
+        { title: "Piège fréquent", paragraphs: ["Changer des valeurs au hasard peut donner un joli résultat une fois, mais ne prouve ni contraste, ni responsive, ni focus.", "Une correction CSS doit rester explicable quand le contenu devient plus long ou quand l'écran change."], example: ".card {\n  color: red;\n}" }
       ],
-      vocabulary: [["sélecteur", "Partie de la règle qui choisit les éléments styles."], ["declaration", "Couple propriété/valeur qui produit un effet."], ["cascade", "Mecanisme qui decide quelle règle s'applique."], ["DevTools", "Outils du navigateur pour inspecter les styles actifs."]],
+      vocabulary: [["sélecteur", "Partie de la règle qui choisit les éléments stylisés."], ["déclaration", "Couple propriété/valeur qui produit un effet."], ["cascade", "Mécanisme qui décide quelle règle s'applique."], ["DevTools", "Outils du navigateur pour inspecter les styles actifs."]],
       check: ["Je peux expliquer l'intention de la règle.", "Je vérifie le rendu dans le navigateur.", "Je garde le focus et le responsive visibles."]
     },
     en: {
       introduction: `In ${title[1]}, you establish a human CSS method before chasing a spectacular visual effect: intent, selector, declaration, and browser evidence.`,
       sections: [
         { title: "Why this step exists", paragraphs: [brief.en, "CSS becomes reliable when every rule answers a visible problem: readability, spacing, contrast, layout, or interactive state."], example },
-        { title: "Workflow", paragraphs: ["Start by naming the intent, target the smallest useful component, then add a short declaration.", "Then inspect the output in the browser and DevTools Styles before adding another rule."], example: ".course-card {\n  property: value;\n}" },
+        { title: "Workflow", paragraphs: ["Start by naming the intent, target the smallest useful component, then add a short declaration.", "Then inspect the output in the browser and DevTools Styles before adding another rule."], example: ".notice {\n  padding: 1rem;\n}" },
         { title: "Common trap", paragraphs: ["Changing random values can look good once, but proves neither contrast, responsive behavior, nor focus.", "A CSS fix must remain explainable when content gets longer or the screen changes."], example: ".card {\n  color: red;\n}" }
       ],
       vocabulary: [["selector", "Part of the rule that chooses styled elements."], ["declaration", "Property/value pair that creates an effect."], ["cascade", "Mechanism deciding which rule applies."], ["DevTools", "Browser tools for inspecting active styles."]],
@@ -52,16 +52,16 @@ function introCourse(title, brief, example) {
   };
 }
 
-function introGuide(title) {
+function introGuide(title, brief) {
   return {
     fr: {
-      objectives: [`Comprendre ${title[0]} dans une vraie boucle CSS.`, "Ecrire une règle courte et lisible.", "Verifier rendu, responsive et focus avant de continuer."],
-      prerequisites: ["Avoir termine l'introduction HTML.", "Savoir ouvrir la preview.", "Savoir lire un test comme une exigence."],
-      steps: ["Nommer l'intention visuelle.", "Cibler le composant le plus précis utile.", "Ajouter une declaration puis inspecter le résultat."],
+      objectives: [brief.fr, "Écrire une règle courte avec le sélecteur et les valeurs attendues.", "Vérifier dans l'aperçu que la règle agit sur sa cible sans masquer le contenu."],
+      prerequisites: ["Avoir terminé l'introduction HTML.", "Savoir ouvrir l'aperçu.", "Savoir lire un test comme une exigence."],
+      steps: ["Nommer l'intention visuelle.", "Cibler le composant le plus précis utile.", "Ajouter une déclaration puis inspecter le résultat."],
       mistakes: [`Styliser ${title[0]} au hasard sans intention.`, `Corriger ${title[0]} uniquement pour desktop.`, `Masquer le focus clavier pendant ${title[0]}.`]
     },
     en: {
-      objectives: [`Understand ${title[1]} in a real CSS loop.`, "Write a short readable rule.", "Verify output, responsive behavior, and focus before moving on."],
+      objectives: [brief.en, "Write a short rule with the requested selector and values.", "Check in the preview that the rule affects its target without hiding content."],
       prerequisites: ["Complete the HTML introduction.", "Know how to open the preview.", "Know how to read a test as a requirement."],
       steps: ["Name the visual intent.", "Target the smallest useful specific component.", "Add one declaration, then inspect the result."],
       mistakes: [`Styling ${title[1]} randomly without intent.`, `Fixing ${title[1]} only for desktop.`, `Hiding keyboard focus during ${title[1]}.`]
@@ -172,11 +172,11 @@ function cssSetupQuiz() {
     en: "A reliable CSS decision connects intent, selector, declaration, output, and verification across several constraints."
   };
   const choices = [
-    { id: "proof", label: { fr: "Ecrire une règle courte, inspecter le rendu, puis vérifier mobile et focus", en: "Write a short rule, inspect the output, then check mobile and focus" } },
+    { id: "proof", label: { fr: "Écrire une règle courte, inspecter le rendu, puis vérifier mobile et focus", en: "Write a short rule, inspect the output, then check mobile and focus" } },
     { id: "random", label: { fr: "Essayer des couleurs au hasard jusqu'à aimer le résultat", en: "Try random colors until the result feels nice" } },
     { id: "desktop", label: { fr: "Regarder seulement le rendu desktop", en: "Only check the desktop output" } }
   ];
-  const prompt = { fr: "Quel reflexe rend le demarrage CSS fiable ?", en: "Which habit makes CSS setup reliable?" };
+  const prompt = { fr: "Quel réflexe rend le démarrage CSS fiable ?", en: "Which habit makes CSS setup reliable?" };
   const base = quizLesson({
     id: "css-00-setup-quiz",
     title: ["Quiz : méthode CSS", "Quiz: CSS method"],
@@ -190,26 +190,26 @@ function cssSetupQuiz() {
   return {
     ...base,
     course: {
-      fr: { introduction: "Le quiz de méthode CSS vérifie que tu sais raisonner avant de styliser : intention, sélecteur, declaration, rendu et preuve.", sections: [{ title: "Diagnostic", paragraphs: ["Une bonne réponse CSS ne se limite pas à une valeur qui semble jolie.", "Elle explique ce qui change pour la lisibilite, le layout, le focus ou le responsive."], example: ".course-card { color: #1f2937; }" }, { title: "Preuve", paragraphs: ["La preuve peut venir du sélecteur, de l'onglet Styles, d'un test ou d'une vérification mobile.", "Sans preuve, la règle reste une préférence personnelle."], example: "DevTools > Éléments > Styles" }, { title: "Decision", paragraphs: ["Choisis l'option qui garde le composant utilisable avec de vrais contenus.", "Évite les reponses qui regardent seulement desktop ou une couleur isolee."], example: ":focus-visible + @media" }], vocabulary: [["intention", "Raison visuelle ou ergonomique de la règle."], ["preuve", "Observation qui confirme l'effet CSS."], ["contrainte", "Cas à vérifier comme mobile, focus ou contenu long."]], check: ["Je diagnostique avant de choisir.", "Je cite une preuve CSS.", "Je refuse les corrections au hasard."] },
+      fr: { introduction: "Le quiz de méthode CSS vérifie que tu sais raisonner avant de styliser : intention, sélecteur, déclaration, rendu et preuve.", sections: [{ title: "Diagnostic", paragraphs: ["Une bonne réponse CSS ne se limite pas à une valeur qui semble jolie.", "Elle explique ce qui change pour la lisibilité, la mise en page, le focus ou le responsive."], example: ".course-card { color: #1f2937; }" }, { title: "Preuve", paragraphs: ["La preuve peut venir du sélecteur, de l'onglet Styles, d'un test ou d'une vérification mobile.", "Sans preuve, la règle reste une préférence personnelle."], example: "DevTools > Éléments > Styles" }, { title: "Décision", paragraphs: ["Choisis l'option qui garde le composant utilisable avec de vrais contenus.", "Évite les réponses qui ne regardent que le desktop ou une couleur isolée."], example: ":focus-visible + @media" }], vocabulary: [["intention", "Raison visuelle ou ergonomique de la règle."], ["preuve", "Observation qui confirme l'effet CSS."], ["contrainte", "Cas à vérifier comme mobile, focus ou contenu long."]], check: ["Je diagnostique avant de choisir.", "Je cite une preuve CSS.", "Je refuse les corrections au hasard."] },
       en: { introduction: "The CSS method quiz checks that you can reason before styling: intent, selector, declaration, output, and evidence.", sections: [{ title: "Diagnosis", paragraphs: ["A good CSS answer is not just a value that looks nice.", "It explains what changes for readability, layout, focus, or responsive behavior."], example: ".course-card { color: #1f2937; }" }, { title: "Evidence", paragraphs: ["Evidence can come from the selector, Styles pane, a test, or a mobile check.", "Without evidence, the rule remains a personal preference."], example: "DevTools > Elements > Styles" }, { title: "Decision", paragraphs: ["Choose the option that keeps the component usable with real content.", "Avoid answers that only check desktop or an isolated color."], example: ":focus-visible + @media" }], vocabulary: [["intent", "Visual or ergonomic reason for the rule."], ["evidence", "Observation confirming the CSS effect."], ["constraint", "Case to check such as mobile, focus, or long content."]], check: ["I diagnose before choosing.", "I cite CSS evidence.", "I reject random fixes."] }
     },
     guide: {
-      fr: { objectives: ["Diagnostiquer une decision CSS.", "Distinguer preuve et préférence visuelle.", "Classer une boucle de validation fiable."], prerequisites: ["Lire une règle CSS simple.", "Comprendre sélecteur et declaration.", "Savoir observer la preview."], steps: ["Lis le snippet.", "Nomme le risque utilisateur.", "Choisis la preuve la plus robuste."], mistakes: ["Repondre au quiz CSS sans citer de preuve.", "Confondre couleur jolie et contraste vérifie.", "Oublier mobile ou focus dans le diagnostic."] },
+      fr: { objectives: ["Diagnostiquer une décision CSS.", "Distinguer preuve et préférence visuelle.", "Classer une boucle de validation fiable."], prerequisites: ["Lire une règle CSS simple.", "Comprendre sélecteur et déclaration.", "Savoir observer la preview."], steps: ["Lis le snippet.", "Nomme le risque utilisateur.", "Choisis la preuve la plus robuste."], mistakes: ["Répondre au quiz CSS sans citer de preuve.", "Confondre couleur jolie et contraste vérifié.", "Oublier mobile ou focus dans le diagnostic."] },
       en: { objectives: ["Diagnose a CSS decision.", "Separate evidence from visual preference.", "Order a reliable validation loop."], prerequisites: ["Read a simple CSS rule.", "Understand selector and declaration.", "Know how to observe the preview."], steps: ["Read the snippet.", "Name the user risk.", "Choose the strongest evidence."], mistakes: ["Answering the CSS quiz without citing evidence.", "Confusing nice color with verified contrast.", "Forgetting mobile or focus in diagnosis."] }
     },
     pedagogy: introPedagogy(["Quiz : méthode CSS", "Quiz: CSS method"], T("Diagnostiquer la méthode CSS.", "Diagnose the CSS method."), {
       fr: { introduction: "Le quiz de méthode CSS vérifie que tu sais raisonner avant de styliser.", vocabulary: [["diagnostic", "Lecture du problème avant correction."], ["preuve", "Élément observable qui confirme la correction."], ["boucle", "Suite intention, règle, vérification."]] },
       en: { introduction: "The CSS method quiz checks that you can reason before styling.", vocabulary: [["diagnosis", "Reading the problem before fixing."], ["evidence", "Observable evidence confirming the fix."], ["loop", "Intent, rule, and verification sequence."]] }
     }, {
-      fr: { objectives: ["Diagnostiquer une decision CSS.", "Citer une preuve.", "Ordonner une boucle fiable."], prerequisites: ["Lire CSS.", "Observer la preview.", "Lire les tests."], steps: ["Lire.", "Diagnostiquer.", "Prouver."], mistakes: ["Repondre au quiz CSS sans preuve.", "Deviner.", "Ignorer le focus."] },
+      fr: { objectives: ["Diagnostiquer une décision CSS.", "Citer une preuve.", "Ordonner une boucle fiable."], prerequisites: ["Lire CSS.", "Observer la preview.", "Lire les tests."], steps: ["Lire.", "Diagnostiquer.", "Prouver."], mistakes: ["Répondre au quiz CSS sans preuve.", "Deviner.", "Ignorer le focus."] },
       en: { objectives: ["Diagnose a CSS decision.", "Cite evidence.", "Order a reliable loop."], prerequisites: ["Read CSS.", "Observe the preview.", "Read tests."], steps: ["Read.", "Diagnose.", "Prove."], mistakes: ["Answering the CSS quiz without evidence.", "Guessing.", "Ignoring focus."] }
     }, ".notice { color: #334155; }", T("Relis la preuve demandée par chaque question.", "Review the evidence requested by each question.")),
     questions: [
       { id: "css-00-setup-quiz-q1", type: "single", prompt, choices, answer: "proof", explanation },
-      { id: "css-00-setup-quiz-q2", type: "multiple", prompt: { fr: "Quelles preuves doivent accompagner une correction CSS ?", en: "Which evidence should accompany a CSS fix?" }, choices: [{ id: "selector", label: { fr: "Le sélecteur cible le bon composant", en: "The selector targets the right component" } }, { id: "render", label: { fr: "Le rendu reste lisible à plusieurs largeurs", en: "The output stays readable at several widths" } }, { id: "guess", label: { fr: "La valeur à ete choisie au hasard", en: "The value was chosen randomly" } }], answer: ["selector", "render"], explanation },
+      { id: "css-00-setup-quiz-q2", type: "multiple", prompt: { fr: "Quelles preuves doivent accompagner une correction CSS ?", en: "Which evidence should accompany a CSS fix?" }, choices: [{ id: "selector", label: { fr: "Le sélecteur cible le bon composant", en: "The selector targets the right component" } }, { id: "render", label: { fr: "Le rendu reste lisible à plusieurs largeurs", en: "The output stays readable at several widths" } }, { id: "guess", label: { fr: "La valeur a été choisie au hasard", en: "The value was chosen randomly" } }], answer: ["selector", "render"], explanation },
       { id: "css-00-setup-quiz-q3", type: "true-false", prompt: { fr: "Vrai ou faux : CSS doit corriger une structure HTML confuse avec des couleurs.", en: "True or false: CSS should fix confusing HTML structure with colors." }, choices: [{ id: "true", label: { fr: "Vrai", en: "True" } }, { id: "false", label: { fr: "Faux", en: "False" } }], answer: "false", explanation },
-      { id: "css-00-setup-quiz-q4", type: "ordering", prompt: { fr: "Classe la boucle CSS la plus fiable.", en: "Order the most reliable CSS loop." }, choices: [{ id: "intent", label: { fr: "Nommer l'intention visuelle", en: "Name the visual intent" } }, { id: "selector", label: { fr: "Choisir le sélecteur le plus précis utile", en: "Choose the most useful specific selector" } }, { id: "rule", label: { fr: "Ajouter une declaration courte", en: "Add a short declaration" } }, { id: "verify", label: { fr: "Verifier rendu, responsive et focus", en: "Check output, responsive behavior, and focus" } }], answer: ["intent", "selector", "rule", "verify"], explanation },
-      { id: "css-00-setup-quiz-q5", type: "code-reading", prompt: { fr: "Lis `.card { color: red; }`. Quel diagnostic manque avant d'accepter cette règle ?", en: "Read `.card { color: red; }`. What diagnosis is missing before accepting this rule?" }, choices: [{ id: "intent", label: { fr: "L'intention, le contraste et le composant cible ne sont pas prouves", en: "Intent, contrast, and target component are not proven" } }, { id: "ok", label: { fr: "La règle est forcement correcte", en: "The rule is necessarily correct" } }, { id: "html", label: { fr: "Il faut supprimer tout le HTML", en: "All HTML must be removed" } }], answer: "intent", explanation },
+      { id: "css-00-setup-quiz-q4", type: "ordering", prompt: { fr: "Classe la boucle CSS la plus fiable.", en: "Order the most reliable CSS loop." }, choices: [{ id: "intent", label: { fr: "Nommer l'intention visuelle", en: "Name the visual intent" } }, { id: "selector", label: { fr: "Choisir le sélecteur le plus précis utile", en: "Choose the most useful specific selector" } }, { id: "rule", label: { fr: "Ajouter une déclaration courte", en: "Add a short declaration" } }, { id: "verify", label: { fr: "Vérifier le rendu, le responsive et le focus", en: "Check output, responsive behavior, and focus" } }], answer: ["intent", "selector", "rule", "verify"], explanation },
+      { id: "css-00-setup-quiz-q5", type: "code-reading", prompt: { fr: "Lis `.card { color: red; }`. Quel diagnostic manque avant d'accepter cette règle ?", en: "Read `.card { color: red; }`. What diagnosis is missing before accepting this rule?" }, choices: [{ id: "intent", label: { fr: "L'intention, le contraste et le composant cible ne sont pas prouvés", en: "Intent, contrast, and target component are not proven" } }, { id: "ok", label: { fr: "La règle est forcément correcte", en: "The rule is necessarily correct" } }, { id: "html", label: { fr: "Il faut supprimer tout le HTML", en: "All HTML must be removed" } }], answer: "intent", explanation },
       { id: "css-00-setup-quiz-q6", type: "short-open", prompt: { fr: "Cite quatre preuves complémentaires lors d'une revue CSS.", en: "Name four complementary pieces of evidence in a CSS review." }, choices: [], answer: T(["sélecteur", "responsive", "focus", "contraste"], ["selector", "responsive", "focus", "contrast"]), explanation }
     ],
     passingScore: 75,
@@ -263,18 +263,23 @@ function cssSetupProject() {
   const base = projectLesson({
     id: "css-00-project-style-setup",
     title: ["Mini-projet : setup CSS PulsaConf", "Mini project: PulsaConf CSS setup"],
-    brief: ["Livre une premiere feuille de style lisible, reliée à une intention et vérifiable dans le navigateur.", "Ship a first readable stylesheet connected to intent and verifiable in the browser."],
+    brief: ["Livre une première feuille de style lisible, reliée à une intention et vérifiable dans le navigateur.", "Ship a first readable stylesheet connected to intent and verifiable in the browser."],
     starterCode: cssIntroStages.responsive,
     solution,
     tests: [cssDeclarationTest(T("variable accent", "accent variable"), ":root", "--accent", "#4f46e5"), cssDeclarationTest(T("variable surface", "surface variable"), ":root", "--surface", "#ffffff"), cssDeclarationTest(T("police système", "system font"), ".demo-surface", "font-family", "system-ui, sans-serif"), cssDeclarationTest(T("espacement réutilisé", "reused spacing"), ".course-card", "padding", "var(--space)"), cssDeclarationTest(T("accent réutilisé", "reused accent"), ".hero-card.course-card", "border-color", "var(--accent)"), cssDeclarationTest(T("focus visible", "visible focus"), ".action:focus-visible", "outline", "3px solid var(--accent)"), cssMediaTest(T("largeur desktop", "desktop width"), "(min-width: 760px)", ".course-card", "max-width", "42rem")],
     xp: 90
   });
+  const title = ["Mini-projet : setup CSS PulsaConf", "Mini project: PulsaConf CSS setup"];
+  const brief = T("Assemble une feuille CSS cumulative avec variables, carte, cascade, focus et largeur desktop.", "Assemble a cumulative stylesheet with variables, card styling, cascade, focus, and desktop width.");
+  const example = ".event-card {\n  padding: var(--space);\n  border-color: var(--accent);\n}";
+  const course = introCourse(title, brief, example);
+  const guide = introGuide(title, brief);
   return {
     ...base,
     previewHtml: cssIntroPreview,
-    course: introCourse(["Mini-projet : setup CSS PulsaConf", "Mini project: PulsaConf CSS setup"], T("Assemble une feuille CSS cumulative avec variables, carte, cascade, focus et largeur desktop.", "Assemble a cumulative stylesheet with variables, card styling, cascade, focus, and desktop width."), ".event-card {\n  padding: var(--space);\n  border-color: var(--accent);\n}"),
-    guide: introGuide(["Mini-projet : setup CSS PulsaConf", "Mini project: PulsaConf CSS setup"]),
-    pedagogy: introPedagogy(["Mini-projet : setup CSS PulsaConf", "Mini project: PulsaConf CSS setup"], T("Assemble une feuille CSS cumulative avec variables, carte, cascade, focus et largeur desktop.", "Assemble a cumulative stylesheet with variables, card styling, cascade, focus, and desktop width."), introCourse(["Mini-projet : setup CSS PulsaConf", "Mini project: PulsaConf CSS setup"], T("Assemble une feuille CSS cumulative avec variables, carte, cascade, focus et largeur desktop.", "Assemble a cumulative stylesheet with variables, card styling, cascade, focus, and desktop width."), ".event-card {\n  padding: var(--space);\n  border-color: var(--accent);\n}"), introGuide(["Mini-projet : setup CSS PulsaConf", "Mini project: PulsaConf CSS setup"]), ".event-card {\n  padding: var(--space);\n  border-color: var(--accent);\n}", T("Commence par les variables, puis remplace les valeurs répétées sans supprimer focus ni media query.", "Start with variables, then replace repeated values without removing focus or the media query.")),
+    course,
+    guide,
+    pedagogy: introPedagogy(title, brief, course, guide, example, T("Commence par les variables, puis remplace les valeurs répétées sans supprimer focus ni media query.", "Start with variables, then replace repeated values without removing focus or the media query.")),
     rubric: {
       fr: ["Le fichier démarre par des variables explicites et réutilisables.", "La surface et la carte ont des styles séparés et lisibles.", "Le focus clavier reste visible avec :focus-visible.", "Les choix de couleur, espace et police sont justifiables dans DevTools."],
       en: ["The file starts with explicit reusable variables.", "The surface and card have separate readable styles.", "Keyboard focus remains visible with :focus-visible.", "Color, spacing, and font choices are justifiable in DevTools."]

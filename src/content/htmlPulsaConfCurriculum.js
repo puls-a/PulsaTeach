@@ -1196,15 +1196,21 @@ function enrich(item, stepNumber, buildsOn, focus, example, vocabulary) {
   };
   if (item.id === "html-00-what-html-does") {
     enriched.durationMin = 15;
+    enriched.guide.fr.objectives = ["Écrire un h1 qui contient exactement le nom de l'événement.", "Écrire un p qui contient exactement sa phrase de présentation.", "Expliquer pourquoi ces deux textes ont des rôles HTML différents sans ajouter de CSS ni de script."];
+    enriched.guide.en.objectives = ["Write an h1 containing the exact event name.", "Write a p containing its exact introductory sentence.", "Explain why the two texts have different HTML roles without adding CSS or script."];
     enriched.pedagogy = {
       fr: {
         ...enriched.pedagogy.fr,
+        objectives: enriched.guide.fr.objectives,
+        hints: ["Une page a un sujet principal et une phrase qui le présente : ces deux textes n'ont pas le même rôle.", "Chaque rôle utilise une balise ouvrante et fermante. Le titre principal commence par <h...> ; la phrase descriptive utilise une autre balise.", "Place « PulsaConf 2026 » entre <h1> et </h1>, puis la phrase de présentation entre <p> et </p>."],
         comparison: { ...enriched.pedagogy.fr.comparison, good: { ...enriched.pedagogy.fr.comparison.good, code: "<h1>Atelier découverte</h1>\n<p>Une présentation brève.</p>" } },
         correction: ["Le nom de la conférence devient un titre h1 : il annonce le sujet principal.", "La phrase de présentation devient un paragraphe p : elle décrit l'événement.", "Les tests relient chaque texte à sa balise et refusent style et script. Aucun main n'est demandé ici."],
         summary: "Deux lignes de texte ont désormais des rôles HTML distincts : titre et paragraphe."
       },
       en: {
         ...enriched.pedagogy.en,
+        objectives: enriched.guide.en.objectives,
+        hints: ["A page has a main topic and a sentence introducing it: those texts have different roles.", "Each role uses an opening and closing tag. The main heading starts with <h...>; the descriptive sentence uses another tag.", "Place “PulsaConf 2026” between <h1> and </h1>, then the introductory sentence between <p> and </p>."],
         prerequisites: guide.en.prerequisites,
         comparison: { ...enriched.pedagogy.en.comparison, good: { ...enriched.pedagogy.en.comparison.good, code: "<h1>Discovery workshop</h1>\n<p>A short introduction.</p>" } },
         correction: ["The conference name becomes an h1 heading: it names the main topic.", "The introductory sentence becomes a p paragraph: it describes the event.", "The checks connect each text to its element and reject style and script. A main element is not required yet."],
