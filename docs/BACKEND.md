@@ -172,6 +172,13 @@ read/consume nonces; the Express service-role client performs the atomic link
 operation. `PULSABOT_RATE_LIMIT` is optional and defaults to 3000 requests per
 15 minutes.
 
+Migration `20261109160434_deny_direct_table_access.sql` extends this server-only
+contract to learner, authoring, certificate, telemetry, legal, and Discord
+operational tables. It revokes all table privileges from `anon` and
+`authenticated` and adds explicit deny policies. Browser code must continue to
+use the validated Express routes; only the server-side `service_role` client may
+access these tables directly.
+
 ## Course Studio workflow
 
 The API enforces:

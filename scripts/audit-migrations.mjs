@@ -5,16 +5,23 @@ import { fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL("../supabase/migrations/", import.meta.url));
 const files = (await readdir(directory)).filter((file) => file.endsWith(".sql")).sort();
 const failures = [];
+const serverOnlyTables = [
+  "attempts", "course_drafts", "course_versions", "discord_outbox", "enrollments",
+  "issued_certificates", "learning_events", "legal_acceptances", "lesson_drafts", "profiles",
+  "progress", "quiz_sessions", "submissions", "used_link_nonces", "verified_track_completions"
+];
 
 if (files.length < 5) failures.push(`Expected at least 5 versioned migrations, found ${files.length}.`);
 if (new Set(files.map((file) => file.slice(0, 14))).size !== files.length) failures.push("Migration timestamps must be unique.");
 
 let combined = "";
+let directAccessContract = "";
 for (const file of files) {
   if (!/^\d{14}_[a-z0-9_]+\.sql$/.test(file)) failures.push(`${file}: invalid versioned migration name`);
   const sql = await readFile(join(directory, file), "utf8");
   if (!sql.trim()) failures.push(`${file}: empty migration`);
   combined += `\n${sql.toLowerCase()}`;
+  if (file.endsWith("_deny_direct_table_access.sql")) directAccessContract = sql.toLowerCase();
 }
 
 for (const requirement of [
@@ -47,6 +54,15 @@ for (const requirement of [
 if (!/issue_certificate_atomic\s*\(\s*p_id uuid/.test(combined)) failures.push("Atomic certificate issuance must use the issued_certificates UUID id type.");
 if (!combined.includes("draftquestionsetversion")) failures.push("Quiz drafts must persist their question-set version.");
 if (!combined.includes("regexp_replace(v_definition, '''pt[0-9]{3}''', '''p0001'''")) failures.push("RPC business errors must not use PostgREST PTxxx HTTP status overrides.");
+for (const table of serverOnlyTables) {
+  if (!directAccessContract.includes(`'${table}'`)) failures.push(`Missing direct-client denial contract for public.${table}.`);
+}
+for (const requirement of [
+  "revoke all on table public.%i from anon, authenticated",
+  "create policy \"deny direct client access\" on public.%i for all to anon, authenticated using (false) with check (false)"
+]) {
+  if (!directAccessContract.includes(requirement)) failures.push(`Missing server-only RLS contract: ${requirement}`);
+}
 
 if (failures.length) {
   console.error(`Migration audit failed:\n${failures.join("\n")}`);

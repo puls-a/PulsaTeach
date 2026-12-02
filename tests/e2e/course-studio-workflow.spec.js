@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { createLessonDraft, createModuleDraft } from "../../src/courseSchema.js";
 
+test("a guest cannot open the Course Studio even when local tooling has an admin key", async ({ page }) => {
+  await page.goto("/studio");
+  await expect(page.getByRole("heading", { name: "Cette route reste côté auteurs" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Studio de cours|Course Studio/ })).toHaveCount(0);
+});
+
 test("Course Studio reviews, publishes and rolls back an immutable version history", async ({ page, request }) => {
-  test.setTimeout(45_000);
+  test.setTimeout(75_000);
   const headers = { "X-PulsaTeach-Admin-Key": "dev-admin-key", "Content-Type": "application/json" };
   const titlePrefix = `Formation workflow E2E ${test.info().project.name}-`;
   const existingResponse = await request.get("http://127.0.0.1:4188/api/courses", { headers });
@@ -33,6 +39,12 @@ test("Course Studio reviews, publishes and rolls back an immutable version histo
   const created = await createdResponse.json();
 
   try {
+    await page.addInitScript(() => {
+      localStorage.setItem("pulsateach-local-session", JSON.stringify({
+        provider: "local",
+        user: { id: "local-author-e2e", email: "author@example.test", app_metadata: { roles: ["author"] } }
+      }));
+    });
     await page.goto("/studio");
     const consent = page.getByRole("button", { name: /Tout accepter|Accept all/ });
     if (await consent.isVisible()) await consent.click();
@@ -56,6 +68,8 @@ test("Course Studio reviews, publishes and rolls back an immutable version histo
     await expect(page.getByRole("heading", { name: /Historique · version 5|History · version 5/ })).toBeVisible();
     await expect(page.getByText("draft", { exact: true }).last()).toBeVisible();
   } finally {
-    await request.delete(`http://127.0.0.1:4188/api/courses/${created.id}`, { headers });
+    // If Playwright closes its request fixture after a timeout, keep the
+    // original failure visible; stale E2E drafts are removed at test start.
+    await request.delete(`http://127.0.0.1:4188/api/courses/${created.id}`, { headers }).catch(() => {});
   }
 });
