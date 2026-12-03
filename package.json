@@ -92,5 +92,10 @@
     "supertest": "^7.2.2",
     "tailwindcss": "^3.4.18",
     "vitest": "^4.1.9"
+  },
+  "overrides": {
+    "@remotion/renderer": {
+      "ws": "^8.23.0"
+    }
   }
 }
