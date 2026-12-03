@@ -28,7 +28,7 @@ function runOne(lesson, source, locale, scenario) {
       resolve(pass);
     };
     const receive = (event) => {
-      if (event.source !== frame.contentWindow || event.data?.type !== "pulsateach-dom-scenario-result" || event.data.requestId !== requestId) return;
+      if (event.source !== frame.contentWindow || event.origin !== "null" || event.data?.type !== "pulsateach-dom-scenario-result" || event.data.requestId !== requestId) return;
       finish(event.data.pass === true);
     };
     const timeout = window.setTimeout(() => finish(false), 1800);
