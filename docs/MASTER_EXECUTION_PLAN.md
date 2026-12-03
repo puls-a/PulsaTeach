@@ -1,7 +1,7 @@
 # PulsaTeach - plan directeur d'achevement
 
 Statut : source de verite active
-Derniere mise a jour : 2026-11-29
+Derniere mise a jour : 2026-12-03
 Objectif : transformer PulsaTeach en produit educatif public fiable, utile et honnete.
 
 ## Mandat
@@ -189,7 +189,7 @@ Un audit expert externe du 17 novembre 2026 (`PulsaTeach-Audit.md`, fourni par l
 | Production | Vérifiée le 17 novembre 2026 | commit produit `bf65e2d`, déploiement `dpl_5xds4bnV9b85J7mQ8VEvCJEGZtbo` READY sur `pulsateach.com`, smoke sur 7 routes et 28 leçons | surveiller les erreurs et faire observer les parcours à de vrais apprenants ; rollback : `dpl_2oAKeuWrtyxVZCaNafaUjA5zByLM` |
 | Tests utilisateurs | Protocole étendu, sessions non effectuées | `docs/USER_TEST_PROTOCOL.md` couvre première leçon, quiz et reprise avec fiche de séance ; aucune personne recrutée ni observée | cinq séances (3 débutants, 2 avec notions HTML), puis revue des blocages |
 | Performance du catalogue invité | Corrigée localement | appel API supprimé pour l'invité tout en conservant la synchronisation du connecté ; Lighthouse local `/catalog` : 77 → 93, LCP ~6 170 → ~3 070 ms ; E2E desktop/mobile | revérifier sur réseau et appareils réels après livraison |
-| Dépendances npm | Corrigées localement | `npm audit fix` compatible, `npm audit` et `npm audit --omit=dev` : 0 vulnérabilité ; `npm ci --dry-run --ignore-scripts` et validations réussis | livrer le lockfile dans une release autorisée et surveiller les alertes futures |
+| Dépendances npm | Nouveau correctif vérifié localement le 3 décembre | Alertes récentes `cross-spawn`, `terser` et `ws` corrigées sans rétrograder Remotion ; override `@remotion/renderer` → `ws@^8.23.0`, audits complet/production : 0 vulnérabilité, `npm ci --dry-run --ignore-scripts` et `npm run validate` réussis | livrer le correctif isolé via PR, puis réexécuter la CI des PR ouvertes |
 | Polish interface partagé | Vérifié localement | vues accueil, catalogue, inscription et ateliers capturées sur desktop/mobile après hydratation ; labels de progression Workstation entiers sur mobile, focus et surfaces cohérents ; 40 scans a11y réussis | contrôle visuel en production après release |
 | Release majeure novembre | Préparation locale validée | curriculum JavaScript comportemental, polish partagé, catalogue accéléré, dépendances assainies ; `npm run validate` 488 tests, E2E complète après lockfile 229 réussis / 45 ignorés, Lighthouse et audits | commit produit ciblé, push, déploiement et smoke production autorisés par l'utilisateur |
 | Release publique HTML/CSS/JavaScript | Livrée et vérifiée techniquement | 211 E2E réussis / 45 ignorés, 468 unitaires, 31 API ; déploiement `bf65e2d`, smoke production 7 routes / 28 leçons, CORS VTT/vidéo vérifié sur `pulsateach.com` | observation de vrais apprenants encore à mener |
@@ -517,3 +517,9 @@ correspondre au risque modifie, mais une release exige la chaine complete utile.
 - Audit visuel après hydratation sur accueil, catalogue, inscription et leçons Workstation/HTML en mobile et desktop : le test de capture attend désormais la vraie page au lieu de photographier le chargement. Le polish partagé ajuste hiérarchie des titres, sélection, décalage des ancres sous le header, contours focus, boutons/surfaces et état clavier des cartes catalogue. Les quatre étapes Workstation ne sont plus tronquées à 390 px. Un bouton éditorial « Créer » visible en développement pour un invité a été masqué ; les capacités serveur restent inchangées.
 - Catalogue invité sans appel `/api/catalog`, mais compte connecté toujours synchronisé : quatre E2E desktop/mobile réussis. Lighthouse local après build final : accueil perf 98/LCP 2,26 s, catalogue perf 93/LCP 3,06 s, à propos perf 98/LCP 2,26 s ; accessibilité, bonnes pratiques et SEO à 100 pour ces trois pages. Les résultats simulés ne représentent pas des mesures terrain.
 - Contrôles après polish et mise à jour du lockfile : `npm run validate` réussi (82 fichiers, 488 tests, 251 pages), `npm run test:a11y` 40/40, smoke local 23 routes/12 endpoints, `npm audit` zéro vulnérabilité. Le périmètre de cette release doit rester limité au produit et à son lockfile, en excluant les Reels et les changements Supabase préexistants.
+
+### 2026-12-03 — avis de sécurité npm réapparus
+
+- Les avis récents empêchaient le job `quality` des PR ouvertes : `npm audit fix` compatible a corrigé `cross-spawn` et `terser`, mais Remotion conservait `ws@8.21.0` sous la version corrigée de `GHSA-37g9-w4hg-h9qr`. Un override limité à `@remotion/renderer` installe `ws@8.23.1` sans rétrograder Remotion 4 ; `npm ls ws` confirme le graphe.
+- `npm audit --audit-level=high` et `npm audit --omit=dev --audit-level=high` : zéro vulnérabilité ; `npm ci --dry-run --ignore-scripts` réussi ; `npm run validate` : 83 fichiers/489 tests, audits, build et pré-rendu de 251 pages réussis. Les scripts Reels parallèles du manifeste et les fichiers médias ne font pas partie du correctif indexé.
+- L'absence de vulnérabilité publiée dans le registre npm ne prouve pas l'absence de tout risque ; suivre la CI après publication de la PR et actualiser les autres branches ensuite.
