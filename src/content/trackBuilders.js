@@ -145,7 +145,7 @@ function cssLesson(id, title, brief, starterCode, target, checks, xp) {
 
 
 function jsLesson(id, title, brief, starterCode, checks, xp) {
-  const resources = lessonResources(id, "javascript", title, [brief, ""]);
+  const resources = lessonResources(id, "javascript", title, typeof brief === "string" ? [brief, ""] : [brief.fr, brief.en]);
   return {
     id,
     type: "js",
