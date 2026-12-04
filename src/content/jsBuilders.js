@@ -11,15 +11,17 @@ function jsRuntimeTests(id) {
       { type: "jsExpression", label: "Le message contient le nom et la valeur d'XP", value: "return typeof message === 'string' && message.includes(name) && message.includes(String(xp));" }
     ],
     "js-02-functions": [
-      { type: "jsExpression", label: "Un score de 50 retourne Starter", value: "return getLevel(50) === 'Starter';" },
-      { type: "jsExpression", label: "Un score de 300 retourne Builder", value: "return getLevel(300) === 'Builder';" },
-      { type: "jsExpression", label: "Un score de 800 retourne Pre-junior", value: "return getLevel(800) === 'Pre-junior';" }
+      { type: "jsExpression", label: { fr: "Avant 100, le niveau reste Starter", en: "Below 100, the level stays Starter" }, value: "return getLevel(0) === 'Starter' && getLevel(50) === 'Starter' && getLevel(99) === 'Starter';" },
+      { type: "jsExpression", label: { fr: "100 inclus et 499 sont Builder", en: "100 inclusive and 499 are Builder" }, value: "return getLevel(100) === 'Builder' && getLevel(300) === 'Builder' && getLevel(499) === 'Builder';" },
+      { type: "jsExpression", label: { fr: "500 inclus et au-delà sont Pre-junior", en: "500 inclusive and above are Pre-junior" }, value: "return getLevel(500) === 'Pre-junior' && getLevel(800) === 'Pre-junior';" }
     ],
     "js-02-parameters": [
-      { type: "jsExpression", label: "makeBadge utilise réellement ses deux arguments", value: "return makeBadge('Maya', 120).includes('Maya') && makeBadge('Maya', 120).includes('120');" }
+      { type: "jsExpression", label: { fr: "Le badge suit le nom et l'XP pour deux personnes", en: "The badge follows the name and XP for two people" }, value: "return [['Maya', 120], ['Nora', 40]].every(([name, xp]) => { const badge = makeBadge(name, xp); return typeof badge === 'string' && badge.includes(name) && badge.includes(String(xp)); });" },
+      { type: "jsExpression", label: { fr: "Changer un seul paramètre change la phrase", en: "Changing one parameter changes the message" }, value: "return makeBadge('Maya', 40) !== makeBadge('Maya', 120) && makeBadge('Nora', 120) !== makeBadge('Maya', 120);" }
     ],
     "js-02-default-parameters": [
-      { type: "jsExpression", label: "greet reste valide lorsqu'aucun nom n'est fourni", value: "return greet().includes('apprenant') && greet('Maya').includes('Maya');" }
+      { type: "jsExpression", label: { fr: "Sans argument ou avec undefined, le nom par défaut est utilisé", en: "Omitted and undefined arguments use the default name" }, value: "const fallback = greet(); return typeof fallback === 'string' && /(?:apprenant|learner)/i.test(fallback) && fallback === greet(undefined);" },
+      { type: "jsExpression", label: { fr: "Un nom fourni remplace réellement la valeur par défaut", en: "A supplied name really replaces the default" }, value: "return ['Maya', 'Nora'].every((name) => { const greeting = greet(name); return typeof greeting === 'string' && greeting.includes(name) && greeting !== greet(); });" }
     ],
     "js-02-object-method": [
       { type: "jsExpression", label: "La méthode complete modifie réellement done", value: "lesson.complete(); return lesson.done === true;" }
@@ -127,9 +129,14 @@ localStorage.setItem('pulsa-theme', theme);`,
     "js-02-parameters": `function makeBadge(name, xp) {
   return name + " earned " + xp + " XP";
 }`,
-    "js-02-default-parameters": `function greet(name = "apprenant") {
+    "js-02-default-parameters": {
+      fr: `function greet(name = "apprenant") {
   return "Bienvenue " + name;
 }`,
+      en: `function greet(name = "learner") {
+  return "Welcome " + name;
+}`
+    },
     "js-02-object-method": `const lesson = {
   title: "Fonctions",
   done: false,

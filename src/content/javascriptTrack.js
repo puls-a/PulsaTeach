@@ -28,8 +28,62 @@ function jsManualQuiz(id, title, risk, proof) {
   };
 }
 
+function jsFunctionsQuiz() {
+  const T = (fr, en) => ({ fr, en });
+  const choice = (id, fr, en) => ({ id, label: T(fr, en) });
+  const questions = [
+    {
+      id: "js-02-functions-quiz-threshold", type: "single",
+      prompt: T("Que retourne getLevel(100) si Starter couvre les scores inférieurs à 100 et Builder commence à 100 ?", "What does getLevel(100) return if Starter is below 100 and Builder starts at 100?"),
+      choices: [choice("starter", "Starter", "Starter"), choice("builder", "Builder", "Builder"), choice("junior", "Pre-junior", "Pre-junior")],
+      answer: "builder", explanation: T("100 est inclus dans la tranche Builder.", "100 is included in the Builder range.")
+    },
+    {
+      id: "js-02-functions-quiz-arguments", type: "multiple",
+      prompt: T("Quels appels permettent de prouver séparément que makeBadge utilise name ET xp ?", "Which calls independently show that makeBadge uses both name AND xp?"),
+      choices: [choice("name", "Changer seulement Maya en Noé", "Change only Maya to Noé"), choice("xp", "Changer seulement 120 XP en 40 XP", "Change only 120 XP to 40 XP"), choice("repeat", "Répéter makeBadge('Maya', 120)", "Repeat makeBadge('Maya', 120)")],
+      answer: ["name", "xp"], explanation: T("Varier chaque argument séparément démasque une réponse codée en dur.", "Vary each argument separately to expose a hardcoded answer.")
+    },
+    {
+      id: "js-02-functions-quiz-default", type: "true-false",
+      prompt: T("Vrai ou faux : dans greet(name = 'apprenant'), greet(undefined) utilise le même nom par défaut que greet().", "True or false: in greet(name = 'learner'), greet(undefined) uses the same default name as greet()."),
+      choices: [choice("true", "Vrai", "True"), choice("false", "Faux", "False")],
+      answer: "true", explanation: T("Un argument absent ou undefined déclenche la valeur par défaut.", "An omitted or undefined argument triggers the default value.")
+    },
+    {
+      id: "js-02-functions-quiz-return", type: "code-reading",
+      prompt: T("Avec function evaluate(score = 0) { if (score < 50) return 'Fail'; return 'Pass'; }, que vaut evaluate(50) ?", "Given function evaluate(score = 0) { if (score < 50) return 'Fail'; return 'Pass'; }, what is evaluate(50)?"),
+      choices: [choice("fail", "Fail", "Fail"), choice("pass", "Pass", "Pass"), choice("undefined", "undefined", "undefined")],
+      answer: "pass", explanation: T("50 n'est pas inférieur à 50 ; le second return est exécuté.", "50 is not below 50, so the second return runs.")
+    },
+    {
+      id: "js-02-functions-quiz-upper", type: "fill-blank",
+      prompt: T("Si Builder couvre 100 à 499 inclus, quel niveau retourne getLevel(500) ?", "If Builder covers 100 through 499 inclusive, which level does getLevel(500) return?"),
+      choices: [], answer: ["Pre-junior"], explanation: T("500 est la première valeur de Pre-junior.", "500 is the first Pre-junior value.")
+    },
+    {
+      id: "js-02-functions-quiz-hardcode", type: "error-identification",
+      prompt: T("makeBadge(name, xp) retourne toujours 'Maya earned 120 XP'. Pourquoi ce test unique est-il trompeur ?", "makeBadge(name, xp) always returns 'Maya earned 120 XP'. Why is a single test misleading?"),
+      choices: [choice("hardcoded", "La sortie ignore les deux arguments", "The output ignores both arguments"), choice("valid", "La fonction est générale", "The function is reusable"), choice("console", "Il faut seulement ajouter console.log", "It only needs console.log")],
+      answer: "hardcoded", explanation: T("Un résultat fixe passe un cas unique mais échoue dès qu'un argument change.", "A fixed output passes one case but fails when either argument changes.")
+    }
+  ];
+  const first = questions[0];
+  return { ...quizLesson({ id: "js-02-functions-quiz", title: ["Quiz fonctions", "Functions quiz"], brief: ["Vérifie seuils, paramètres, valeurs par défaut et retours.", "Check boundaries, arguments, defaults, and return values."], question: first.prompt, options: first.choices, answer: first.answer, explanation: first.explanation, xp: 30 }), questions, passingScore: 75, randomizeQuestions: false };
+}
+
 function addTest(lesson, check) {
   return { ...lesson, tests: [...lesson.tests, check] };
+}
+
+function functionLesson(...args) {
+  const lesson = jsLesson(...args);
+  const hints = {
+    "js-02-functions": ["Teste 99 puis 100, et 499 puis 500 : chaque borne change de tranche.", "Test 99 then 100, and 499 then 500: each boundary changes the range."],
+    "js-02-parameters": ["Appelle makeBadge avec un autre nom et une autre XP, puis change un seul argument à la fois.", "Call makeBadge with another name and XP, then vary just one argument at a time."],
+    "js-02-default-parameters": ["Compare greet(), greet(undefined) et greet('Maya') pour vérifier le nom choisi.", "Compare greet(), greet(undefined), and greet('Maya') to check which name is used."]
+  };
+  return { ...lesson, hint: { fr: hints[lesson.id][0], en: hints[lesson.id][1] } };
 }
 
 export const javascriptTrack = {
@@ -70,11 +124,11 @@ export const javascriptTrack = {
        projectLesson({ id: "js-01-basics-project", title: ["Projet : ticket de caisse", "Project: receipt"], brief: ["Assemble variables et conditions.", "Assemble variables and conditions."], starterCode: "const price = 10;\nconst qty = 2;\n", solution: "const price = 10;\nconst qty = 2;\nconst total = price * qty;\nconsole.log(`Total: ${total}`);", tests: [test("contains", "total", "price * qty"), test("jsExpression", "Le total est calculé depuis les valeurs source", "return total === price * qty && total === 20;")], xp: 90 })
     ]),
     module("js-functions", "Fonctions", "Functions", [
-      jsLesson("js-02-functions", ["Function Forge", "Function Forge"], "Complète une fonction getLevel(score) qui retourne Starter, Builder ou Pre-junior.", "function getLevel(score) {\n  // if score < 100 -> Starter\n  // if score < 500 -> Builder\n  // sinon -> Pre-junior\n}", ["function getLevel", "return", "Starter", "Builder", "Pre-junior"], 35),
-      jsLesson("js-02-parameters", ["Paramètres", "Parameters"], "Crée une fonction makeBadge(name, xp) qui retourne une phrase avec le nom et l'XP.", "function makeBadge(name, xp) {\n  // retourne une phrase\n}", ["function makeBadge", "name", "xp", "return"], 30),
-      jsLesson("js-02-default-parameters", ["Paramètres par défaut", "Default parameters"], "Crée greet(name = 'apprenant') pour toujours retourner un message valide.", "function greet(name = 'apprenant') {\n  // message ici\n}", ["function greet", "=", "return"], 30),
-      jsManualQuiz("js-02-functions-quiz", ["Quiz fonctions", "Functions quiz"], ["une fonction avec effet de bord", "a function with side effects"], ["utiliser return", "use return"]),
-       projectLesson({ id: "js-02-mini-project", title: ["Mini-projet : module de score", "Mini project: score module"], brief: ["Assemble les fonctions dans un petit module d'évaluation.", "Assemble functions in a small evaluation module."], starterCode: "function evaluate(score) {\n}\n", solution: "function evaluate(score = 0) {\n  if (score < 50) return 'Fail';\n  return 'Pass';\n}\nconsole.log(evaluate(60));", tests: [test("contains", "evaluate logic", "function evaluate"), test("contains", "return", "return"), test("jsExpression", "Les deux branches et la valeur par défaut sont vérifiées", "return evaluate(10) === 'Fail' && evaluate(60) === 'Pass' && evaluate() === 'Fail';")], xp: 80 })
+      functionLesson("js-02-functions", ["Function Forge", "Function Forge"], { fr: "Retourne Starter en dessous de 100, Builder de 100 à 499, puis Pre-junior à partir de 500.", en: "Return Starter below 100, Builder from 100 through 499, and Pre-junior starting at 500." }, { fr: "function getLevel(score) {\n  // Vérifie les deux seuils et retourne le niveau.\n}", en: "function getLevel(score) {\n  // Check both boundaries and return the level.\n}" }, ["function getLevel", "return", "Starter", "Builder", "Pre-junior"], 35),
+      functionLesson("js-02-parameters", ["Paramètres", "Parameters"], { fr: "Crée makeBadge(name, xp) : la phrase retournée doit changer quand le nom ou l'XP change.", en: "Create makeBadge(name, xp): its returned message must change when either the name or XP changes." }, { fr: "function makeBadge(name, xp) {\n  // Retourne une phrase avec les deux valeurs.\n}", en: "function makeBadge(name, xp) {\n  // Return a message using both values.\n}" }, ["function makeBadge", "name", "xp", "return"], 30),
+      functionLesson("js-02-default-parameters", ["Paramètres par défaut", "Default parameters"], { fr: "Crée greet(name = 'apprenant') : sans argument, utilise le nom par défaut ; sinon, utilise le nom reçu.", en: "Create greet(name = 'learner'): use the default name when omitted and the supplied name otherwise." }, { fr: "function greet(name = 'apprenant') {\n  // Retourne un message avec name.\n}", en: "function greet(name = 'learner') {\n  // Return a greeting using name.\n}" }, ["function greet", "=", "return"], 30),
+      jsFunctionsQuiz(),
+      projectLesson({ id: "js-02-mini-project", title: ["Mini-projet : module de score", "Mini project: score module"], brief: ["Retourne Fail sous 50 et Pass dès 50 ; sans score, applique la valeur par défaut 0.", "Return Fail below 50 and Pass from 50 onward; with no score, default to 0."], starterCode: "function evaluate(score) {\n}\n", solution: "function evaluate(score = 0) {\n  if (score < 50) return 'Fail';\n  return 'Pass';\n}\nconsole.log(evaluate(60));", tests: [test("contains", "evaluate logic", "function evaluate"), test("contains", "return", "return"), test("jsExpression", { fr: "49 échoue et 50 réussit exactement au seuil", en: "49 fails and 50 passes right at the boundary" }, "return evaluate(0) === 'Fail' && evaluate(49) === 'Fail' && evaluate(50) === 'Pass' && evaluate(60) === 'Pass' && evaluate() === 'Fail' && evaluate(undefined) === 'Fail';")], xp: 80 })
     ]),
     module("js-arrays", "Tableaux", "Arrays", [
       jsLesson("js-03-arrays", ["Catalogue filtrable", "Filterable catalog"], "Utilise filter pour garder les cours dont track vaut 'html'.", "const courses = [{ track: 'html' }, { track: 'css' }];\nconst htmlCourses = courses", [".filter", "track", "html"], 35),

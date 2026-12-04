@@ -1,7 +1,7 @@
 # PulsaTeach - plan directeur d'achevement
 
 Statut : source de verite active
-Derniere mise a jour : 2026-12-03
+Derniere mise a jour : 2026-12-04
 Objectif : transformer PulsaTeach en produit educatif public fiable, utile et honnete.
 
 ## Mandat
@@ -171,7 +171,7 @@ Un audit expert externe du 17 novembre 2026 (`PulsaTeach-Audit.md`, fourni par l
 | Capstone CSS 12 | Relu localement | huit decisions cumulatives depuis CSS 11, integration viewport/conteneur/media, forced-colors, reduced motion et audit desktop/mobile | conserver sous regression |
 | CSS public restant | Audité transversalement localement | 15 modules dans l'ordre publié ; chargeurs complets et par module alignés ; 20 E2E CSS desktop/mobile réussis | conserver sous regression |
 | JavaScript public | Audité localement | solutions/starters bilingues, exemples distincts, quiz, 16 projets exécutables, previews DOM et 18 routes de module vérifiés ; E2E desktop/mobile | conserver sous régression et préparer l'observation par de vrais apprenants |
-| P1 — qualité des contrôles pédagogiques | En cours | Validation, Async/résilience, DOM production et 7 actions DOM des formulaires JS vérifiés par scénarios exécutés FR/EN ; starters et mutations refusés | étendre les preuves aux autres modules encore fondés sur des marqueurs ; ces lots restent locaux |
+| P1 — qualité des contrôles pédagogiques | En cours | Validation, Async/résilience, DOM production, 7 actions DOM des formulaires JS et module Fonctions vérifiés par scénarios exécutés FR/EN ; starters et mutations refusés ; quiz Fonctions spécialisé | étendre les preuves aux modules encore fondés sur des marqueurs, notamment bases et tableaux ; observer les acquis chez de vrais apprenants |
 | Parcours d’apprentissage public de bout en bout | Vérifié localement | catalogue → programme → première leçon réussie → progression réellement sauvegardée → reprise au dashboard ; résultat d'examen persistant et soumission de projet depuis la leçon | conserver sous régression ; prolonger avec observation apprenant réelle |
 | Premier exercice HTML — audit expert externe PT-01 à PT-06 | Lot technique terminé localement ; PT-06 non reproduit | CTA et durée à ~15 min, 5 tests précis FR/EN, solution vierge, sauvegarde et fusion facultative, liens programme nommés ; E2E desktop/mobile | retester en production après release autorisée ; observer 5 vrais utilisateurs selon `docs/USER_TEST_PROTOCOL.md` |
 | Catalogue et reprise | Revu localement | aide au choix preservee, recherche bilingue et reprise mobile testees | prochaine release controlee |
@@ -529,3 +529,9 @@ correspondre au risque modifie, mais une release exige la chaine complete utile.
 - PR #56 (dépendances), #50 (footer date/SHA depuis le build Vercel), #52 (origine des messages de l'aperçu), #55 (premières leçons HTML/CSS) et #53 (SEO et liens publics) fusionnées après mise à jour des branches et passage de leurs CI : audits npm, validation, suite E2E, Lighthouse et migrations. Le job Supabase E2E a été ignoré par la configuration CI, pas compté comme réussite.
 - Dernier déploiement `dpl_HunD4XQ6jRq9Mije4vKg4UixFWne` READY sur `pulsateach.com`, commit `79922a7b30c2e8f9ceb47a0af41c33e2a5afc7de`, aucun alias en erreur. `npm run smoke:production` : sept routes publiques et 28 leçons représentatives sur 14 parcours, à 375 px et 1440 px ; contrôles API/CORS inclus.
 - Footer observé sur le domaine de production à 375/1440 px : « 3 décembre 2026 à 17:50 » (Paris), horodatage de build `2026-12-03T16:50:09.016Z` et lien vers le SHA exact du déploiement. Ce temps décrit le build Vercel et non l'instant précis d'affectation de l'alias ; les séances avec de vrais apprenants et vérifications manuelles du brief restent à mener.
+
+### 2026-12-04 — P1 : module JavaScript Fonctions
+
+- Audit des cinq étapes publiques `js-functions` : `makeBadge('Maya', 120)` acceptait une chaîne fixe, `getLevel` et le mini-projet de score ne vérifiaient pas leurs seuils exacts, et le quiz répétait des réponses génériques. Les routes et IDs restent stables.
+- Trois exercices et mini-projet vérifient désormais plusieurs entrées, les changements d'argument, 99/100 et 499/500, ainsi que 49/50 et la valeur par défaut ; le cours, les starters, solutions de salutation et indices sont spécifiques en FR/EN. Le quiz pose six décisions distinctes avec distracteurs et explications bilingues.
+- Preuves : 6 mutations plausibles refusées (réponse codée en dur, seuils décalés, retour figé, défaut absent), solutions et starters exécutés dans les deux langues ; 4 E2E Chromium desktop/mobile sur échec puis correction ; `npm run validate` après correction (86 fichiers/498 tests, audits, build et 251 pages pré-rendues). Aucun test humain ni déploiement revendiqué pour ce lot.
