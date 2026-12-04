@@ -27,10 +27,16 @@ function jsRuntimeTests(id) {
       { type: "jsExpression", label: "La méthode complete modifie réellement done", value: "lesson.complete(); return lesson.done === true;" }
     ],
     "js-03-arrays": [
-      { type: "jsExpression", label: "htmlCourses contient uniquement le cours HTML", value: "return Array.isArray(htmlCourses) && htmlCourses.length === 1 && htmlCourses[0].track === 'html';" }
+      { type: "jsExpression", label: { fr: "Le filtre conserve tous les cours HTML, sans muter la source", en: "Filtering retains every HTML course without mutating the source" }, value: "return (() => { const source = [{ track: 'css' }, { track: 'html', id: 1 }, { track: 'html', id: 2 }]; const result = onlyHtml(source); return Array.isArray(result) && result.length === 2 && result[0] === source[1] && result[1] === source[2] && JSON.stringify(source) === '[{\"track\":\"css\"},{\"track\":\"html\",\"id\":1},{\"track\":\"html\",\"id\":2}]' && result !== source; })();" },
+      { type: "jsExpression", label: { fr: "Sans correspondance, le filtre rend une liste vide", en: "With no match, filtering returns an empty list" }, value: "return Array.isArray(htmlCourses) && htmlCourses.length === 1 && htmlCourses[0].track === 'html' && JSON.stringify(onlyHtml([{ track: 'css' }])) === '[]';" }
     ],
     "js-03-map": [
-      { type: "jsExpression", label: "titles contient les deux titres sous forme de chaînes", value: "return Array.isArray(titles) && titles.length === 2 && titles.includes('HTML') && titles.includes('CSS');" }
+      { type: "jsExpression", label: { fr: "map conserve les titres dans l'ordre et ne modifie pas les objets", en: "map preserves title order without changing the source objects" }, value: "return (() => { const source = [{ title: 'CSS' }, { title: 'HTML' }, { title: 'JS' }]; const result = courseTitles(source); return JSON.stringify(result) === '[\"CSS\",\"HTML\",\"JS\"]' && JSON.stringify(source) === '[{\"title\":\"CSS\"},{\"title\":\"HTML\"},{\"title\":\"JS\"}]' && result !== source; })();" },
+      { type: "jsExpression", label: { fr: "La liste vide et les titres initiaux sont traités", en: "Empty and original title lists are handled" }, value: "return JSON.stringify(titles) === '[\"HTML\",\"CSS\"]' && JSON.stringify(courseTitles([])) === '[]';" }
+    ],
+    "js-03-filter-manual": [
+      { type: "jsExpression", label: { fr: "Seuls les cours réussis sont retenus, même si l'ordre change", en: "Only passed courses are kept even when input order changes" }, value: "return (() => { const source = [{ id: 1, passed: false }, { id: 2, passed: true }, { id: 3, passed: true }]; const result = passedCourses(source); return result.length === 2 && result[0] === source[1] && result[1] === source[2] && JSON.stringify(source) === '[{\"id\":1,\"passed\":false},{\"id\":2,\"passed\":true},{\"id\":3,\"passed\":true}]'; })();" },
+      { type: "jsExpression", label: { fr: "Aucun succès rend une liste vide", en: "No passing courses return an empty list" }, value: "return JSON.stringify(passedCourses([{ passed: false }])) === '[]' && passed.length === 1 && passed[0].passed === true;" }
     ],
     "js-03-reduce-xp": [
       { type: "jsExpression", label: "La réduction calcule un total de 100 XP", value: "return totalXp === 100;" }
@@ -102,11 +108,17 @@ console.log(total);`,
   if (score < 500) return "Builder";
   return "Pre-junior";
 }`,
-    "js-03-arrays": `const courses = [{ track: 'html' }, { track: 'css' }];
-const htmlCourses = courses.filter((course) => course.track === 'html');
+    "js-03-arrays": `function onlyHtml(courses) {
+  return courses.filter((course) => course.track === 'html');
+}
+const courses = [{ track: 'html' }, { track: 'css' }];
+const htmlCourses = onlyHtml(courses);
 console.log(htmlCourses);`,
-    "js-03-filter-manual": `const courses = [{ passed: true }, { passed: false }];
-const passed = courses.filter((course) => course.passed);
+    "js-03-filter-manual": `function passedCourses(courses) {
+  return courses.filter((course) => course.passed === true);
+}
+const courses = [{ passed: true }, { passed: false }];
+const passed = passedCourses(courses);
 console.log(passed);`,
     "js-04-dom-select-manual": "const app = document.querySelector('#app');\napp.textContent = 'PulsaTeach app';",
     "js-04-events-manual": "const btn = document.querySelector('button');\nconst status = document.querySelector('[role=\"status\"]');\nbtn.addEventListener('click', () => {\n  status.textContent = 'Hello';\n});",
@@ -144,8 +156,11 @@ localStorage.setItem('pulsa-theme', theme);`,
     this.done = true;
   }
 };`,
-    "js-03-map": `const courses = [{ title: 'HTML' }, { title: 'CSS' }];
-const titles = courses.map((course) => course.title);
+    "js-03-map": `function courseTitles(courses) {
+  return courses.map((course) => course.title);
+}
+const courses = [{ title: 'HTML' }, { title: 'CSS' }];
+const titles = courseTitles(courses);
 console.log(titles);`,
     "js-03-reduce-xp": `const lessons = [{ xp: 20 }, { xp: 35 }, { xp: 45 }];
 const totalXp = lessons.reduce((sum, lesson) => sum + lesson.xp, 0);
