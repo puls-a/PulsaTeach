@@ -11,6 +11,9 @@ test("the homepage shows the task, code and visible result before offering real 
   await expect(page.locator(".home-path-card")).toHaveCount(3);
   await expect(page.locator(".home-path-card").first()).toHaveAttribute("href", /\/learn\/tools\//);
   await expect(page.locator(".home-method__steps")).toHaveCSS("list-style-type", "none");
+  const [red, green, blue] = await page.locator(".home-method").evaluate((element) => getComputedStyle(element).backgroundColor.match(/\d+/g).map(Number));
+  expect(blue, "the method section should use the brand's indigo family rather than a green surface").toBeGreaterThan(green + 15);
+  expect(blue).toBeGreaterThan(red + 15);
 
   await page.getByRole("button", { name: "Passer en anglais" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Build a real web page.*Understand every line/ })).toBeVisible();

@@ -97,7 +97,7 @@ export default function LandingPage({ locale = "fr" }) {
           <ol className="home-method__steps grid gap-px sm:grid-cols-2">
             {methodSteps.map((step, index) => (
               <li className="home-method__step p-5 sm:p-6" key={step.title.fr}>
-                <span className="font-mono text-sm text-emerald-300">0{index + 1} / 04</span>
+                <span className="font-mono text-sm text-indigo-200">0{index + 1} / 04</span>
                 <h3 className="mt-5 font-display text-2xl font-semibold">{step.title[locale]}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-300">{step.text[locale]}</p>
               </li>
@@ -125,7 +125,7 @@ function WorkshopPreview({ locale }) {
   return (
     <figure className="home-workshop min-w-0 overflow-hidden" aria-label={fr ? "Exemple illustré de l’atelier PulsaTeach" : "Illustrated PulsaTeach workshop example"}>
       <figcaption className="home-workshop__bar flex items-center justify-between gap-3 px-4 py-3 text-white sm:px-5">
-        <span className="flex items-center gap-2 font-mono text-xs"><span className="home-workshop__lights" aria-hidden="true"><i /><i /><i /></span><Code2 className="ml-2 size-4 text-emerald-300" aria-hidden="true" />index.html</span>
+        <span className="flex items-center gap-2 font-mono text-xs"><span className="home-workshop__lights" aria-hidden="true"><i /><i /><i /></span><Code2 className="ml-2 size-4 text-indigo-200" aria-hidden="true" />index.html</span>
         <span className="font-mono text-[11px] text-slate-300">{fr ? "Exemple de leçon" : "Lesson example"}</span>
       </figcaption>
       <div className="home-workshop__task flex items-center gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
@@ -137,7 +137,7 @@ function WorkshopPreview({ locale }) {
       </div>
       <div className="home-workshop__body grid">
         <div className="home-workshop__code min-w-0 px-5 py-6 sm:px-6">
-          <p className="font-mono text-[11px] uppercase tracking-[.14em] text-emerald-300">01 / {fr ? "Tu écris" : "You write"}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[.14em] text-indigo-200">01 / {fr ? "Tu écris" : "You write"}</p>
           <pre className="mt-6 overflow-x-auto font-mono text-[13px] leading-7 text-slate-100"><code><span className="text-sky-300">&lt;main&gt;</span>{"\n  "}<span className="text-sky-300">&lt;article&gt;</span>{"\n    "}<span className="text-sky-300">&lt;h1&gt;</span>PulsaConf<span className="text-sky-300">&lt;/h1&gt;</span>{"\n    "}<span className="text-sky-300">&lt;p&gt;</span>{fr ? "Atelier CSS" : "CSS workshop"}<span className="text-sky-300">&lt;/p&gt;</span>{"\n  "}<span className="text-sky-300">&lt;/article&gt;</span>{"\n"}<span className="text-sky-300">&lt;/main&gt;</span></code></pre>
         </div>
         <div className="home-workshop__output min-w-0 px-5 py-6 sm:px-6">
@@ -148,7 +148,7 @@ function WorkshopPreview({ locale }) {
             <p className="mt-3 text-sm text-slate-700">{fr ? "Atelier CSS" : "CSS workshop"}</p>
             <span className="mt-5 block h-1 w-12 rounded-full bg-orangePop" aria-hidden="true" />
           </div>
-          <p className="mt-5 flex items-center gap-2 text-xs font-medium text-slate-700"><CheckCircle2 className="size-4 shrink-0 text-emerald-700" aria-hidden="true" />{fr ? "Un résultat visible, pas juste du code" : "A visible result, not just code"}</p>
+          <p className="mt-5 flex items-center gap-2 text-xs font-medium text-slate-700"><CheckCircle2 className="size-4 shrink-0 text-indigoPop" aria-hidden="true" />{fr ? "Un résultat visible, pas juste du code" : "A visible result, not just code"}</p>
         </div>
       </div>
     </figure>
