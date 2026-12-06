@@ -108,7 +108,7 @@ async function runTests(lesson, code, locale) {
     } else if (check.type === "jsExpression") {
       results.push(await runExpression(code, check.value));
     } else if (check.type === "consoleIncludes") {
-      results.push(await runConsoleIncludes(code, check.value));
+      results.push(await runConsoleIncludes(code, localized(check.value, locale)));
     } else if (check.type === "selector") {
       try { results.push(Boolean(new JSDOM(code).window.document.querySelector(check.value))); }
       catch { results.push(false); }

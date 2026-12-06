@@ -1,14 +1,15 @@
 function jsRuntimeTests(id) {
   const runtime = {
     "js-01-variables": [
-      { type: "jsExpression", label: "Le total calculé vaut réellement 48", value: "return total === 48;" }
+      { type: "jsExpression", label: { fr: "Le prix et la quantité donnent 48", en: "Price and quantity produce 48" }, value: "return price === 12 && quantity === 4 && total === price * quantity && total === 48;" }
     ],
     "js-01-conditionals": [
       { type: "jsExpression", label: { fr: "13 ans et plus sont acceptés", en: "13 and older are accepted" }, value: "return canStart(13) === true && canStart(14) === true && canStart(30) === true;" },
       { type: "jsExpression", label: { fr: "Les âges inférieurs à 13 sont refusés", en: "Ages below 13 are refused" }, value: "return canStart(12) === false && canStart(0) === false && canStart(11) === false;" }
     ],
     "js-01-strings-template": [
-      { type: "jsExpression", label: "Le message contient le nom et la valeur d'XP", value: "return typeof message === 'string' && message.includes(name) && message.includes(String(xp));" }
+      { type: "jsExpression", label: { fr: "Le message initial utilise name et xp", en: "The initial message uses name and xp" }, value: "return typeof message === 'string' && message === formatProgress(name, xp) && message.includes(name) && message.includes(String(xp));" },
+      { type: "jsExpression", label: { fr: "Le message suit aussi d'autres noms et XP", en: "The message follows other names and XP values" }, value: "return [['Nora', 40], ['Maya', 30]].every(([learner, score]) => { const result = formatProgress(learner, score); return typeof result === 'string' && result.includes(learner) && result.includes(String(score)); }) && formatProgress('Maya', 40) !== formatProgress('Maya', 120);" }
     ],
     "js-02-functions": [
       { type: "jsExpression", label: { fr: "Avant 100, le niveau reste Starter", en: "Below 100, the level stays Starter" }, value: "return getLevel(0) === 'Starter' && getLevel(50) === 'Starter' && getLevel(99) === 'Starter';" },
@@ -101,8 +102,14 @@ console.log(total);`,
     "js-01-conditionals": `function canStart(age) {
   return age >= 13;
 }`,
-    "js-01-strings-template": "const name = 'Maya';\nconst xp = 120;\nconst message = `${name} possède ${xp} XP`;\nconsole.log(message);",
-    "js-01-errors-console": "const lesson = 'JavaScript';\nconsole.log(`Leçon chargée : ${lesson}`);\nconsole.warn('Pense à lancer les tests.');",
+    "js-01-strings-template": {
+      fr: "function formatProgress(name, xp) {\n  return `${name} possède ${xp} XP`;\n}\nconst name = 'Maya';\nconst xp = 120;\nconst message = formatProgress(name, xp);\nconsole.log(message);",
+      en: "function formatProgress(name, xp) {\n  return `${name} has ${xp} XP`;\n}\nconst name = 'Maya';\nconst xp = 120;\nconst message = formatProgress(name, xp);\nconsole.log(message);"
+    },
+    "js-01-errors-console": {
+      fr: "const lesson = 'JavaScript';\nconsole.log(`Leçon chargée : ${lesson}`);\nconsole.warn('Pense à lancer les tests.');",
+      en: "const lesson = 'JavaScript';\nconsole.log(`Lesson loaded: ${lesson}`);\nconsole.warn('Run the checks.');"
+    },
     "js-02-functions": `function getLevel(score) {
   if (score < 100) return "Starter";
   if (score < 500) return "Builder";
