@@ -4,8 +4,8 @@ function jsRuntimeTests(id) {
       { type: "jsExpression", label: "Le total calculé vaut réellement 48", value: "return total === 48;" }
     ],
     "js-01-conditionals": [
-      { type: "jsExpression", label: "canStart accepte exactement l'âge limite de 13 ans", value: "return canStart(13) === true;" },
-      { type: "jsExpression", label: "canStart refuse un âge inférieur au seuil", value: "return canStart(12) === false;" }
+      { type: "jsExpression", label: { fr: "13 ans et plus sont acceptés", en: "13 and older are accepted" }, value: "return canStart(13) === true && canStart(14) === true && canStart(30) === true;" },
+      { type: "jsExpression", label: { fr: "Les âges inférieurs à 13 sont refusés", en: "Ages below 13 are refused" }, value: "return canStart(12) === false && canStart(0) === false && canStart(11) === false;" }
     ],
     "js-01-strings-template": [
       { type: "jsExpression", label: "Le message contient le nom et la valeur d'XP", value: "return typeof message === 'string' && message.includes(name) && message.includes(String(xp));" }
