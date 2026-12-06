@@ -61,6 +61,80 @@
   .app-page :where(a, button, input, textarea, select):focus-visible { outline-offset: 4px; }
 }
 
+.home-page { background: #f7f4ed; }
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 82% 18%, #e8e7ff 0, transparent 38%), linear-gradient(135deg, #f8f6f0, #f0ede6);
+  border-bottom: 1px solid #dcd9d0;
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(#1b302214 1px, transparent 1px), linear-gradient(90deg, #1b302214 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(90deg, transparent 20%, #000 100%);
+  pointer-events: none;
+}
+.home-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  border: 1px solid #c9c7bc;
+  border-radius: 999px;
+  background: #ffffffbd;
+  padding: .5rem .85rem;
+  color: #333086;
+  font: 700 .68rem/1.35 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.home-kicker__dot { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: #ef6c43; box-shadow: 0 0 0 3px #ef6c4330; }
+.home-hero__title { font-size: clamp(3.1rem, 5vw, 5.65rem); line-height: .98; letter-spacing: -.055em; }
+.home-hero__title span { color: #4338ca; }
+.home-hero__lead { text-wrap: pretty; }
+.home-primary-action { gap: .6rem; background: #342ab6; box-shadow: 0 7px 0 #25206c; }
+.home-primary-action:hover { background: #25206c; }
+.home-secondary-action { gap: .75rem; background: #ffffffd9; }
+.home-hero__reassurance { border-top: 1px solid #c9c7bc; padding-top: 1.3rem; }
+.home-workshop { border: 1px solid #383b62; border-radius: 16px; background: #fff; box-shadow: 0 24px 55px #25205c26, 0 4px 0 #25205c; }
+.home-workshop__bar { background: #20233c; }
+.home-workshop__lights { display: inline-flex; gap: 5px; }
+.home-workshop__lights i { width: 7px; height: 7px; border-radius: 50%; background: #7c8984; }
+.home-workshop__lights i:first-child { background: #ef765d; }
+.home-workshop__lights i:nth-child(2) { background: #edc36a; }
+.home-workshop__lights i:last-child { background: #aaa5f5; }
+.home-workshop__task { background: #fff; }
+.home-workshop__task-icon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 11px; background: #ecebff; color: #4338ca; }
+.home-workshop__code { background: #1c2035; }
+.home-workshop__output { background: #f3efe7; }
+.home-workshop__render { border: 1px solid #d2d2e0; border-radius: 10px; box-shadow: 6px 6px 0 #dddaf0; }
+.home-paths { background: #f7f4ed; }
+.home-path-card { border: 1px solid #d3d5d0; border-radius: 14px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.home-path-card:hover { transform: translateY(-4px); border-color: #9c9ae4; box-shadow: 0 18px 34px #18201f14; }
+.home-path-card:focus-visible { outline-offset: 4px; }
+.home-path-card--tools { background: #eeeafa; }
+.home-path-card--html { background: #fff1e6; }
+.home-path-card--css { background: #e7f2f3; }
+.home-path-card__symbol { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid #18201f29; border-radius: 12px; background: #fff9; color: #302ba4; font: 800 1rem/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.home-method { position: relative; background: #20233d; }
+.home-method__kicker { color: #c5c6ff; font: 700 .75rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+.home-method__steps { overflow: hidden; margin: 0; padding: 0; border: 1px solid #707396; border-radius: 14px; background: #707396; list-style: none; }
+.home-method__step { background: #292d4b; }
+.home-final { background: linear-gradient(110deg, #f3eee1 0%, #f8eadd 100%); }
+
+@media (min-width: 640px) {
+  .home-workshop__body { grid-template-columns: 1.05fr .95fr; }
+}
+
+@media (max-width: 639px) {
+  .home-hero__title { font-size: clamp(2.85rem, 11vw, 3.7rem); }
+  .home-workshop__code { padding-bottom: 1.5rem; }
+  .home-hero__actions a { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
