@@ -115,6 +115,7 @@
 .home-path-card { border: 1px solid #d3d5d0; border-radius: 14px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .home-path-card:hover { transform: translateY(-4px); border-color: #9c9ae4; box-shadow: 0 18px 34px #18201f14; }
 .home-path-card:focus-visible { outline-offset: 4px; }
+.home-path-card:focus-within { outline: 3px solid #4338ca; outline-offset: 3px; }
 .home-path-card--tools { background: #eeeafa; }
 .home-path-card--html { background: #fff1e6; }
 .home-path-card--css { background: #e7f2f3; }
