@@ -1,7 +1,7 @@
 # PulsaTeach - plan directeur d'achevement
 
 Statut : source de verite active
-Derniere mise a jour : 2026-12-04
+Derniere mise a jour : 2026-12-06
 Objectif : transformer PulsaTeach en produit educatif public fiable, utile et honnete.
 
 ## Mandat
@@ -25,6 +25,8 @@ lecture humaine, un test comportemental ou une mesure de production adaptee.
   mixtes, des quiz desalignees et des exercices pre-resolus existaient encore.
 
 Ces pourcentages sont des estimations de pilotage, pas des metriques marketing.
+
+Estimation de pilotage au 6 décembre 2026 : **environ 60 % (incertitude ±10 points)** d'un produit public réellement achevé. Les parcours techniques et la livraison sont avancés, mais la revue pédagogique exhaustive, l'expérience visuelle de toutes les pages et les séances avec de vrais apprenants restent incomplètes. Le pourcentage ne représente ni la proportion de leçons relues, ni un taux de réussite des utilisateurs ; il ne doit pas être publié comme une statistique produit.
 
 Un audit expert externe du 17 novembre 2026 (`PulsaTeach-Audit.md`, fourni par l'utilisateur hors dépôt) note **7/10 le seul premier parcours HTML public observé**. Cette note ne mesure ni la qualité du site entier, ni une réussite d'apprenants ; elle ne remplace pas ces estimations et les modifications locales ci-dessous ne sont pas encore en production.
 
@@ -191,6 +193,7 @@ Un audit expert externe du 17 novembre 2026 (`PulsaTeach-Audit.md`, fourni par l
 | Performance du catalogue invité | Corrigée localement | appel API supprimé pour l'invité tout en conservant la synchronisation du connecté ; Lighthouse local `/catalog` : 77 → 93, LCP ~6 170 → ~3 070 ms ; E2E desktop/mobile | revérifier sur réseau et appareils réels après livraison |
 | Dépendances npm | Correctif livré le 3 décembre | PR #56 fusionnée : alertes récentes `cross-spawn`, `terser` et `ws` corrigées sans rétrograder Remotion ; override `@remotion/renderer` → `ws@^8.23.0`, audits complet/production : 0 vulnérabilité ; CI qualité, E2E, Lighthouse et migrations vertes | surveiller les nouveaux avis et réévaluer l'override quand Remotion corrigera sa dépendance |
 | Polish interface partagé | Vérifié localement | vues accueil, catalogue, inscription et ateliers capturées sur desktop/mobile après hydratation ; labels de progression Workstation entiers sur mobile, focus et surfaces cohérents ; 40 scans a11y réussis | contrôle visuel en production après release |
+| Accueil — direction visuelle | Refonte locale validée techniquement le 6 décembre | captures avant/après à 320/375/768/1440 px, atelier illustrant code et résultat, hiérarchie et cartes différenciées ; E2E FR/EN, 40 scans a11y, Lighthouse accueil 98/100 simulé | faire relire l'esthétique par l'utilisateur, livrer après CI et vérifier la production |
 | Release majeure novembre | Préparation locale validée | curriculum JavaScript comportemental, polish partagé, catalogue accéléré, dépendances assainies ; `npm run validate` 488 tests, E2E complète après lockfile 229 réussis / 45 ignorés, Lighthouse et audits | commit produit ciblé, push, déploiement et smoke production autorisés par l'utilisateur |
 | Release publique HTML/CSS/JavaScript | Livrée et vérifiée techniquement | 211 E2E réussis / 45 ignorés, 468 unitaires, 31 API ; déploiement `bf65e2d`, smoke production 7 routes / 28 leçons, CORS VTT/vidéo vérifié sur `pulsateach.com` | observation de vrais apprenants encore à mener |
 
@@ -541,3 +544,9 @@ correspondre au risque modifie, mais une release exige la chaine complete utile.
 
 - Les sorties fixes `htmlCourses`, `titles` et `passed`, ainsi que le mini-projet qui ne filtrait rien, pouvaient réussir avec un cas unique. Les trois exercices conservent leurs IDs mais exposent désormais des fonctions appelées avec des données de plusieurs ordres et tailles ; le projet sélectionne les valeurs strictement positives avant de les doubler, sans mutation. Consignes, starters, indices et retours sont alignés en FR/EN.
 - Le quiz générique est remplacé par six décisions sur filter, map, ordre, liste vide, composition et codage en dur, avec distracteurs et explications bilingues. Solutions et starters exécutés dans les deux langues ; six mutations plausibles sont refusées. Tests navigateur : 4 scénarios Chromium desktop/mobile échec puis correction ; `npm run validate` : 87 fichiers/501 tests, audits, build et 251 pages. Ni test humain ni livraison de ce nouveau lot encore revendiqués.
+
+### 2026-12-06 — accueil : revue visuelle demandée
+
+- Captures de la production avant correction à 375/768/1440 px : hero et parcours peu contrastés sur fond beige continu, espace vide important sur desktop, maquette de code sans résultat visible, étapes de méthode visuellement répétitives. Le fonctionnement des CTA et les comptes de parcours étaient déjà corrects.
+- Refonte ciblée locale : hero plus lisible et contrasté, consigne + code + résultat dans l'exemple illustré (sans revendiquer des tests exécutés fictifs), cartes de parcours distinctes, méthode en bande sombre, CTA final clair. Les liens de démarrage et le périmètre des formations restent ceux du catalogue public. Captures relues à 320/375/768/1440 px après rendu ; aucun débordement horizontal constaté.
+- L'estimation courante (~60 % ±10) reste une appréciation de maturité, non une métrique prouvée. Contrôles locaux : E2E accueil FR/EN + 4 largeurs sur desktop/mobile (4 réussis), 40 scans d'accessibilité automatisés, `npm run validate` (87 fichiers/501 tests, 251 pages), audit éditorial et Lighthouse local simulé sur accueil (performance 98, accessibilité/bonnes pratiques/SEO 100, LCP 2,26 s, CLS 0). Le budget CSS reste vert avec un avertissement de marge réduite (5,6 kB). Revue esthétique humaine, tests utilisateurs et livraison de ce lot restent à faire.
