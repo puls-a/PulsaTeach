@@ -48,7 +48,7 @@ export default function CurriculumHub({ locale = "fr" }) {
   return (
     <section className="app-page bg-cloud">
       <div className="mx-auto max-w-7xl">
-        <header className="grid gap-8 border-b border-slate-400 pb-10 lg:grid-cols-[1fr_auto] lg:items-end">
+        <header className="grid gap-8 rounded-xl border border-slate-300 bg-[linear-gradient(115deg,#ffffff,#eeedfc)] p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end lg:p-10">
           <div>
             <p className="eyebrow">{locale === "fr" ? "Catalogue PulsaTeach" : "PulsaTeach catalog"}</p>
             <h1 className="mt-4 max-w-4xl font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">
@@ -66,17 +66,17 @@ export default function CurriculumHub({ locale = "fr" }) {
         )}
 
         <section className="mt-12" aria-label={locale === "fr" ? "Formations disponibles" : "Available courses"}>
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="eyebrow">{locale === "fr" ? "Points de départ" : "Starting points"}</p>
               <h2 id="catalog-title" className="mt-3 font-display text-4xl font-semibold sm:text-5xl">{locale === "fr" ? "Choisis selon ce que tu veux faire maintenant." : "Choose based on what you want to do now."}</h2>
               <p role="status" aria-live="polite" aria-atomic="true" className="mt-2 text-slate-600">{filteredTracks.length} {locale === "fr" ? "formations affichées" : "courses shown"}</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <label className="relative block">
+              <label className="relative block w-full sm:w-72">
                 <span className="sr-only">{locale === "fr" ? "Rechercher une formation" : "Search courses"}</span>
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
-                <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={locale === "fr" ? "Rechercher une formation" : "Search courses"} className="form-control min-w-0 pl-12" />
+                <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={locale === "fr" ? "Rechercher une formation" : "Search courses"} className="form-control min-w-0 w-full pl-12" />
               </label>
               {canCreateCourses && <a href="/studio" className="secondary-button"><Plus className="size-4" />{locale === "fr" ? "Créer" : "Create"}</a>}
             </div>
@@ -84,7 +84,7 @@ export default function CurriculumHub({ locale = "fr" }) {
 
           {loading && <p className="empty-state mt-6" role="status">{locale === "fr" ? "Chargement du catalogue..." : "Loading catalog..."}</p>}
           {error && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900" role="status"><span>{locale === "fr" ? "Le catalogue distant est indisponible. Les formations intégrées restent accessibles." : "Remote catalog unavailable. Built-in courses remain accessible."}</span><button type="button" onClick={reload} className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-black hover:bg-amber-100">{locale === "fr" ? "Réessayer" : "Try again"}</button></div>}
-          <div className="mt-8 divide-y divide-slate-300 border-y border-slate-300">
+          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filteredTracks.map((track) => <CourseCard key={track.id} track={track} locale={locale} />)}
           </div>
           {!loading && filteredTracks.length === 0 && <div className="empty-state mt-6">
@@ -110,16 +110,20 @@ function CourseCard({ track, locale }) {
   const Icon = presentation.icon;
   const modules = track.isSummary ? Number(track.moduleCount || 0) : Array.isArray(track.modules) ? track.modules.length : Number(track.modules || 0);
   const lessons = countLessons(track);
+  const tone = ["tools", "html", "css"].includes(track.id) ? `home-path-card--${track.id}` : "bg-white";
   return (
-    <article className="group grid gap-5 bg-white px-4 py-7 transition-colors hover:bg-slate-50 focus-within:bg-indigo-50/40 sm:px-6 lg:grid-cols-[4rem_1fr_auto] lg:items-center">
-      <span className={`grid size-12 place-items-center rounded-md ${presentation.tone}`}><Icon className="size-6" /></span>
-      <div>
-        <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-500"><span>{localize(track.level, locale)}</span><span aria-hidden="true">·</span><span>{modules} {modules === 1 ? (locale === "fr" ? "module" : "module") : "modules"}</span><span aria-hidden="true">·</span><span>{lessons} {locale === "fr" ? "leçons" : "lessons"}</span></div>
-        <h3 className="mt-3 font-display text-3xl font-semibold text-slate-950">{localize(track.title, locale)}</h3>
-        <p className="mt-2 max-w-3xl leading-7 text-slate-600">{localize(track.summary, locale)}</p>
+    <article className={`home-path-card group flex min-w-0 flex-col p-6 sm:p-7 ${tone}`}>
+      <div className="flex items-center justify-between gap-3">
+        <span className={`grid size-12 place-items-center rounded-xl border border-ink/10 ${presentation.tone}`}><Icon className="size-6" aria-hidden="true" /></span>
+        <span className="font-mono text-xs font-semibold uppercase tracking-[.12em] text-slate-600">{localize(track.level, locale)}</span>
       </div>
-       <a href={`/formations/${track.id}`} aria-label={locale === "fr" ? `Voir le programme : ${localize(track.title, locale)}` : `View curriculum: ${localize(track.title, locale)}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-indigoPop underline decoration-indigo-300 underline-offset-4 hover:text-indigo-800">
-        {locale === "fr" ? "Voir le programme" : "View curriculum"}<ArrowRight className="size-4" />
+      <h3 className="mt-8 font-display text-2xl font-semibold leading-tight text-ink sm:text-3xl">{localize(track.title, locale)}</h3>
+      <p className="mt-3 flex-1 text-sm leading-6 text-slate-700">{localize(track.summary, locale)}</p>
+      <div className="mt-7 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-slate-600">
+        <span>{modules} {modules === 1 ? "module" : "modules"}</span><span aria-hidden="true">·</span><span>{lessons} {locale === "fr" ? "leçons" : "lessons"}</span>
+      </div>
+      <a href={`/formations/${track.id}`} aria-label={locale === "fr" ? `Voir le programme : ${localize(track.title, locale)}` : `View curriculum: ${localize(track.title, locale)}`} className="mt-5 inline-flex min-h-11 items-center justify-between gap-3 border-t border-ink/15 pt-4 font-semibold text-indigoPop hover:text-indigo-800">
+        {locale === "fr" ? "Voir le programme" : "View curriculum"}<ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
       </a>
     </article>
   );
