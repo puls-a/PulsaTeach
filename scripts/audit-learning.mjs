@@ -137,7 +137,7 @@ async function passesJavaScriptTest(code, test, lesson, locale) {
     } catch { return false; }
   }
   if (test.type === "contains") return normalize(stripCodeComments(code)).includes(normalize(test.value));
-  if (test.type === "consoleIncludes") return runConsoleIncludes(code, test.value);
+  if (test.type === "consoleIncludes") return runConsoleIncludes(code, resolveLocaleValue(test.value, locale));
   if (test.type !== "jsExpression") return true;
 
   try {
