@@ -1,0 +1,34 @@
+name: Discord production announcements
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: discord-production-${{ github.event.deployment.id }}
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    if: >-
+      github.event.deployment.environment == 'Production' &&
+      github.event.deployment_status.environment == 'Production' &&
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.creator.login == 'vercel[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Verify the live commit and announce site updates
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DISCORD_DEPLOY_WEBHOOK_URLS: ${{ secrets.DISCORD_DEPLOY_WEBHOOK_URLS }}
+        run: node scripts/notify-discord-deployment.mjs
