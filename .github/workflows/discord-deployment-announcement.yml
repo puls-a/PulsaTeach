@@ -31,4 +31,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DISCORD_DEPLOY_WEBHOOK_URLS: ${{ secrets.DISCORD_DEPLOY_WEBHOOK_URLS }}
+          DISCORD_DEVBLOG_WEBHOOK_URLS: ${{ secrets.DISCORD_DEVBLOG_WEBHOOK_URLS }}
         run: node scripts/notify-discord-deployment.mjs

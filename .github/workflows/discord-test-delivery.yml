@@ -1,0 +1,23 @@
+name: Discord notification test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Send clearly labelled test messages
+        env:
+          DISCORD_TEST_DELIVERY: "true"
+          DISCORD_DEPLOY_WEBHOOK_URLS: ${{ secrets.DISCORD_DEPLOY_WEBHOOK_URLS }}
+          DISCORD_DEVBLOG_WEBHOOK_URLS: ${{ secrets.DISCORD_DEVBLOG_WEBHOOK_URLS }}
+        run: node scripts/notify-discord-deployment.mjs
