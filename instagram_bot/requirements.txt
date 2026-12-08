@@ -1,4 +1,4 @@
-instagrapi==3.2.24
+instagrapi==3.2.26
 python-dotenv==1.2.2
 schedule==1.2.1
 google-generativeai==0.3.1
