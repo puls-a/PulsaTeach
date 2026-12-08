@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { announcement, changesWebsite, notifyDeployment, productionDeployment, publishedSha, testDelivery, webhookDestinations, waitForPublishedSha } from "../../scripts/notify-discord-deployment.mjs";
+import { announcement, notifyDeployment, productionDeployment, publishedSha, releaseDetails, testDelivery, webhookDestinations, waitForPublishedSha } from "../../scripts/notify-discord-deployment.mjs";
 
 const sha = "a".repeat(40);
 const webhook = "https://discord.com/api/webhooks/12345678901234567/offline-token";
@@ -14,6 +14,7 @@ const response = (data) => ({ ok: true, json: async () => data, text: async () =
 const github = (files = [{ filename: "src/LandingPage.jsx" }], deployed = sha, statuses = [{ id: 42, state: "success" }]) => vi.fn(async (url, options) => {
   const path = String(url);
   if (path.endsWith("/git/ref/heads/main")) return response({ object: { sha: deployed } });
+  if (path.includes(`/commits/${sha}/pulls`)) return response([{ number: 12, title: "Nouveau parcours", body: "## Summary\n- Un parcours plus clair\n\n## Verification\n- Tests", merged_at: "2026-12-08T12:00:00Z", merge_commit_sha: sha, base: { ref: "main" } }]);
   if (path.endsWith(`/commits/${sha}`)) return response({ files, commit: { message: "feat: Nouveau parcours\nDetails" } });
   if (path.includes("/deployments/21/statuses")) return response(statuses);
   if (path.startsWith(webhook) || path.startsWith(devblog)) {
@@ -29,7 +30,7 @@ describe("Discord production deployment announcements", () => {
     expect(await testDelivery({ destinations: webhook, devblogDestinations: devblog, fetchImpl })).toBe("sent-to-2");
     for (const [, options] of fetchImpl.mock.calls) {
       const payload = JSON.parse(options.body);
-      expect(payload.embeds[0].title).toContain("test");
+      expect(payload.embeds[0].title).toContain("TEST");
       expect(payload.allowed_mentions).toEqual({ parse: [] });
     }
   });
@@ -41,8 +42,6 @@ describe("Discord production deployment announcements", () => {
       { deployment: { ...event.deployment, creator: { login: "another-bot" } } },
       { repository: { full_name: "someone/other" } }
     ]) expect(productionDeployment({ ...event, ...changes })).toBeNull();
-    expect(changesWebsite([{ filename: "docs/README.md" }, { filename: "instagram_bot/main.py" }])).toBe(false);
-    expect(changesWebsite([{ filename: "src/LandingPage.jsx" }])).toBe(true);
   });
 
   test("sends once per successful live site update to unique channels, without mentions", async () => {
@@ -54,23 +53,22 @@ describe("Discord production deployment announcements", () => {
     expect(posts).toHaveLength(1);
     const payload = JSON.parse(posts[0][1].body);
     expect(payload.allowed_mentions).toEqual({ parse: [] });
-    expect(payload.embeds[0].description).toContain("feat: Nouveau parcours");
-    expect(JSON.stringify(payload)).toContain(`https://github.com/puls-a/PulsaTeach/commit/${sha}`);
+    expect(payload.embeds[0].description).toContain("Nouveau parcours");
+    expect(JSON.stringify(payload)).toContain("https://github.com/puls-a/PulsaTeach/pull/12");
     expect(payload.embeds[0].description).not.toContain("Details");
     const journal = JSON.parse(fetchImpl.mock.calls.find(([url]) => String(url).startsWith(devblog))[1].body);
-    expect(journal.embeds[0].description).toContain("Details");
+    expect(journal.embeds[0].description).toContain("Un parcours plus clair");
+    expect(journal.embeds[0].description).not.toContain("Tests");
     expect(journal.allowed_mentions).toEqual({ parse: [] });
   });
 
-  test("never announces previews, docs-only commits, old commits, duplicate successes or stale aliases", async () => {
+  test("announces production deployments including documentation and refuses preview, duplicate or stale alias events", async () => {
     const noConfig = vi.fn();
     await expect(notifyDeployment(event, { token: "offline-token", destinations: "", fetchImpl: github() })).rejects.toThrow("not configured");
-    expect(await notifyDeployment(event, { token: "offline-token", destinations: "", fetchImpl: github([{ filename: "docs/README.md" }]) })).toBe("ignored");
+    expect(await notifyDeployment(event, { token: "offline-token", destinations: webhook, devblogDestinations: devblog, fetchImpl: github([{ filename: "docs/README.md" }]), waitForSha: async () => true })).toBe("sent-to-2");
     expect(await notifyDeployment({ ...event, deployment_status: { ...event.deployment_status, state: "failure" } }, { destinations: webhook, fetchImpl: noConfig })).toBe("ignored");
     expect(noConfig).not.toHaveBeenCalled();
     for (const fetchImpl of [
-      github([{ filename: "docs/README.md" }]),
-      github([{ filename: "src/LandingPage.jsx" }], "b".repeat(40)),
       github([{ filename: "src/LandingPage.jsx" }], sha, [{ id: 40, state: "success" }, { id: 42, state: "success" }])
     ]) {
       expect(await notifyDeployment(event, { token: "offline-token", destinations: webhook, devblogDestinations: devblog, fetchImpl })).toBe("ignored");
@@ -91,6 +89,8 @@ describe("Discord production deployment announcements", () => {
     expect(await publishedSha(fetchImpl)).toBe(sha);
     expect(await waitForPublishedSha(sha, { fetchImpl, attempts: 2, sleep: vi.fn() })).toBe(true);
     expect(announcement(sha, "@everyone\nIgnored").allowed_mentions).toEqual({ parse: [] });
-    expect(announcement(sha, "Update", "devblog").embeds[0].description).toContain("détails de cette modification");
+    expect(announcement(sha, "Update", "devblog").embeds[0].description).toContain("résumé détaillé");
+    expect(releaseDetails([], sha, [{ filename: "server/index.js" }]).areas).toEqual(["Services du site"]);
+    expect(releaseDetails([{ merged_at: "now", merge_commit_sha: "b".repeat(40), base: { ref: "main" }, body: "## Summary\nFake" }], sha, []).details).toBe("");
   });
 });
