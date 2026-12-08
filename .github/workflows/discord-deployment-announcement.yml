@@ -6,6 +6,7 @@ on:
 permissions:
   contents: read
   deployments: read
+  pull-requests: read
 
 concurrency:
   group: discord-production-${{ github.event.deployment.id }}

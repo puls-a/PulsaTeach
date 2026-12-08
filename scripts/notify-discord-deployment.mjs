@@ -15,11 +15,6 @@ export function productionDeployment(event) {
   return { sha: deployment.sha.toLowerCase(), deploymentId: deployment.id, statusId: status.id };
 }
 
-export function changesWebsite(files) {
-  if (!Array.isArray(files)) return false;
-  return files.some(({ filename }) => /^(?:src\/|server\/|public\/|supabase\/migrations\/|index\.html$|vite\.config\.js$|tailwind\.config\.js$|vercel\.json$)/.test(filename || ""));
-}
-
 export function webhookDestinations(value) {
   return [...new Set(String(value || "").split(/\r?\n/).map((item) => item.trim()).filter(Boolean))].map((item) => {
     let url;
@@ -33,27 +28,44 @@ export function webhookDestinations(value) {
 }
 
 function safeText(value, limit) {
-  return [...String(value)].filter((character) => character === "\n" || (character.charCodeAt(0) >= 32 && character.charCodeAt(0) !== 127)).join("").replace(/@/g, "@\u200b").trim().slice(0, limit);
+  return [...String(value)].filter((character) => character === "\n" || (character.charCodeAt(0) >= 32 && character.charCodeAt(0) !== 127)).join("").replace(/\p{Extended_Pictographic}/gu, "").replace(/@/g, "@\u200b").trim().slice(0, limit);
 }
 
-export function announcement(sha, title, kind = "announcement") {
-  const lines = String(title || "Mise à jour du site").split("\n");
-  const headline = safeText(lines[0], 170) || "Mise à jour du site";
-  const details = safeText(lines.slice(1).join("\n").trim(), 1600);
+export function releaseDetails(pulls, sha, files) {
+  const pull = Array.isArray(pulls) ? pulls.find((item) => item.merged_at && item.base?.ref === "main" && item.merge_commit_sha === sha) : null;
+  const body = String(pull?.body || "");
+  const section = body.match(/(?:^|\n)#{1,3}\s*(?:summary|résumé|changements|modifications|what changed)\s*\n([\s\S]*?)(?=\n#{1,3}\s|$)/i)?.[1];
+  const details = safeText((section || "").replace(/<!--.*?-->/gs, "").trim(), 1400);
+  const areas = [];
+  if (files.some((item) => /^src\//.test(item.filename))) areas.push("Interface et parcours d’apprentissage");
+  if (files.some((item) => /^server\//.test(item.filename))) areas.push("Services du site");
+  if (files.some((item) => /^public\//.test(item.filename))) areas.push("Ressources publiques");
+  if (files.some((item) => /^supabase\/migrations\//.test(item.filename))) areas.push("Données et migrations");
+  if (!areas.length) areas.push("Maintenance ou configuration du projet");
+  return { headline: safeText(pull?.title || "Mise à jour du site", 170), details, areas, pullNumber: pull?.number };
+}
+
+export function announcement(sha, title, kind = "announcement", release = {}) {
+  const headline = safeText(release.headline || String(title || "Mise à jour du site").split("\n")[0], 170) || "Mise à jour du site";
+  const details = safeText(release.details || "", 1400);
+  const areas = release.areas || [];
+  const sourceUrl = release.pullNumber ? `https://github.com/${repository}/pull/${release.pullNumber}` : `https://github.com/${repository}/commit/${sha}`;
   return {
     username: "PulsaTeach",
     allowed_mentions: { parse: [] },
     embeds: [{
-      title: kind === "devblog" ? "Journal de développement" : "Mise à jour de PulsaTeach",
+      author: { name: "PULSATEACH  /  NOTES DE VERSION", icon_url: `${site}/assets/pwa-192.png` },
+      title: kind === "devblog" ? "Dans les coulisses de cette version" : "Une nouvelle version est en ligne",
       description: kind === "devblog"
-        ? `**${headline}**\n\n${details || "Les détails de cette modification sont disponibles dans le commit associé."}`
-        : `Une nouvelle version du site est disponible.\n\n**${headline}**`,
+        ? `**${headline}**\n\n${details || "Le résumé détaillé n’a pas été renseigné dans la PR. Consulte les changements associés pour en savoir plus."}`
+        : `**${headline}**\n\nRetrouve les dernières améliorations directement sur PulsaTeach.`,
       color: 4405450,
       fields: [
-        { name: "Site", value: `[Découvrir PulsaTeach](${site})`, inline: true },
-        { name: "Version", value: `[${sha.slice(0, 7)}](https://github.com/${repository}/commit/${sha})`, inline: true }
+        ...(kind === "devblog" && areas.length ? [{ name: "Périmètre", value: areas.map((area) => `• ${area}`).join("\n"), inline: false }] : []),
+        { name: "Découvrir", value: `[Ouvrir PulsaTeach](${site})`, inline: true },
+        { name: "Détails", value: `[Voir les changements](${sourceUrl})`, inline: true }
       ],
-      footer: { text: kind === "devblog" ? "PulsaTeach · Journal de développement" : "PulsaTeach · Notes de mise à jour" }
+      footer: { text: `PULSATEACH  ·  VERSION ${sha.slice(0, 7).toUpperCase()}` }
     }]
   };
 }
@@ -90,20 +102,22 @@ export async function notifyDeployment(event, { token, destinations, devblogDest
     if (!response.ok) throw new Error(`GitHub verification failed with status ${response.status}.`);
     return response.json();
   }
-  const [branch, commit, statuses] = await Promise.all([
-    github("/git/ref/heads/main"),
+  const [commit, statuses, pulls] = await Promise.all([
     github(`/commits/${deployment.sha}`),
-    github(`/deployments/${deployment.deploymentId}/statuses?per_page=100`)
+    github(`/deployments/${deployment.deploymentId}/statuses?per_page=100`),
+    github(`/commits/${deployment.sha}/pulls?per_page=100`)
   ]);
-  if (branch?.object?.sha !== deployment.sha || !changesWebsite(commit?.files)) return "ignored";
+  if (!Array.isArray(commit?.files)) throw new Error("GitHub did not return the deployment's changed files.");
   if (!urls.length) throw new Error("Discord deployment webhooks are not configured in GitHub Actions secrets.");
   if (!devblogUrls.length) throw new Error("Discord devblog webhooks are not configured in GitHub Actions secrets.");
   if (urls.some((url) => devblogUrls.some((other) => other.href === url.href))) throw new Error("The announcement and devblog destinations must be different webhooks.");
   const firstSuccess = statuses.filter((status) => status.state === "success").sort((left, right) => left.id - right.id)[0];
   if (firstSuccess?.id !== deployment.statusId) return "ignored";
   if (!await waitForSha(deployment.sha, { fetchImpl })) throw new Error("The production domain did not serve the expected deployment commit in time.");
+  const release = releaseDetails(pulls, deployment.sha, commit.files);
+  if (!release.headline || release.headline === "Mise à jour du site") release.headline = commit.commit?.message?.split("\n")[0] || "Mise à jour du site";
   for (const [kind, endpoints] of [["announcement", urls], ["devblog", devblogUrls]]) {
-    const body = JSON.stringify(announcement(deployment.sha, commit.commit?.message, kind));
+    const body = JSON.stringify(announcement(deployment.sha, commit.commit?.message, kind, release));
     for (const [index, endpoint] of endpoints.entries()) {
       let response;
       try { response = await fetchImpl(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(10000) }); }
@@ -119,11 +133,12 @@ export async function testDelivery({ destinations, devblogDestinations, fetchImp
   if (groups.some(([, urls]) => !urls.length)) throw new Error("Both Discord webhook secrets must be configured.");
   if (groups[0][1].some((url) => groups[1][1].some((other) => other.href === url.href))) throw new Error("The announcement and devblog destinations must be different webhooks.");
   for (const [kind, urls] of groups) {
-    const body = JSON.stringify({ username: "PulsaTeach", allowed_mentions: { parse: [] }, embeds: [{
-      title: kind === "devblog" ? "Journal de développement — test" : "Annonces PulsaTeach — test",
-      description: "Ce message confirme la configuration du salon. Les prochaines mises à jour du site seront annoncées ici après vérification de leur publication.",
-      color: 4405450, footer: { text: "PulsaTeach · Vérification de configuration" }
-    }] });
+    const example = announcement("0".repeat(40), "Exemple de mise à jour", kind, { details: "• Présentation plus claire des parcours.\n• Navigation adaptée aux petits écrans.", areas: ["Interface et parcours d’apprentissage"] });
+    example.embeds[0].title += " · TEST";
+    example.embeds[0].description = `**Aucune mise à jour n’est annoncée : ceci est un exemple.**\n\n${example.embeds[0].description}`;
+    example.embeds[0].fields = example.embeds[0].fields.filter((field) => field.name !== "Détails");
+    example.embeds[0].footer = { text: "PULSATEACH  ·  MESSAGE DE TEST" };
+    const body = JSON.stringify(example);
     for (const [index, endpoint] of urls.entries()) {
       let response;
       try { response = await fetchImpl(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(10000) }); }
