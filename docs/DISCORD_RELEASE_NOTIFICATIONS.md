@@ -5,10 +5,10 @@ Le workflow `.github/workflows/discord-deployment-announcement.yml` réagit au *
 ## Brancher les salons
 
 1. Dans Discord, créer un **webhook entrant** dans chaque salon d'annonces souhaité. Limiter sa permission à ce salon.
-2. Dans GitHub, ouvrir **PulsaTeach → Settings → Secrets and variables → Actions → New repository secret**. Ajouter `DISCORD_DEPLOY_WEBHOOK_URLS` avec **une URL HTTPS de webhook Discord par ligne**. Ne pas mettre les URL dans le dépôt, une issue ou ce chat : elles permettent de poster dans les salons.
-3. Vérifier sur la prochaine modification du site le job **Discord production announcements** et le message reçu dans chacun des salons. Le message contient le titre du commit, le lien du site et celui du commit, sans mention automatique `@everyone` ou de rôle.
+2. Dans GitHub, ouvrir **PulsaTeach → Settings → Secrets and variables → Actions → New repository secret**. Ajouter `DISCORD_DEPLOY_WEBHOOK_URLS` pour les annonces et `DISCORD_DEVBLOG_WEBHOOK_URLS` pour le journal de développement, avec **une URL HTTPS de webhook Discord par ligne**. Les deux listes doivent utiliser des webhooks distincts. Ne pas mettre les URL dans le dépôt, une issue ou ce chat : elles permettent de poster dans les salons.
+3. Vérifier sur la prochaine modification du site le job **Discord production announcements** et le message reçu dans chacun des salons. Les annonces utilisent des cartes sobres, sans emoji ni mention automatique. Le devblog reprend le titre et le corps du commit : rédiger ce dernier en français avec des explications concrètes. S'il est vide, le message renvoie au commit au lieu d'inventer des détails.
 
-Sans secret configuré, la prochaine mise à jour du site échoue **dans le job de notification uniquement**, avec un message explicite ; elle ne bloque pas la mise en ligne. Un statut Vercel Production réussi sans changement du site est ignoré. Une erreur de destination ne divulgue pas l'URL dans les logs.
+Si l'un des secrets manque, la prochaine mise à jour du site échoue **dans le job de notification uniquement**, avant l'envoi ; elle ne bloque pas la mise en ligne. Un statut Vercel Production réussi sans changement du site est ignoré. Une erreur de destination ne divulgue pas l'URL dans les logs. En cas d'échec après un envoi partiel, inspecter les salons avant toute relance pour éviter les doublons.
 
 Les messages utilisent des webhooks au nom « PulsaTeach » ; ils ne nécessitent pas le jeton du PulsaBot déjà utilisé pour les comptes et les progressions. Si les messages doivent absolument venir de l'identité de ce bot plutôt que d'un webhook, il faudra configurer séparément ses droits et les identifiants des salons. Aucun message réel n'est émis par les tests unitaires.
 
